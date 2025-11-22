@@ -1,4 +1,4 @@
-function u = smooth(f,u,m,omega)
+function u = smoothJacobiDamped(f,u,m,omega)
 
 if m == 0
   return
@@ -19,6 +19,7 @@ for j = 1:m
   z(1:nl) = omega*z(1:nl)+(1.0-omega)*u(1:nl);
 
   u = z;
+
 end
 
 end

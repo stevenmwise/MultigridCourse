@@ -1,5 +1,6 @@
 function [u,errVals,kStop] = twoGridSolver(u,f,n1,m1,...
-    omega,kMax,tol,uExact)
+                                           omega,kMax,...
+                                           tol,uExact)
 
 errVals = zeros(kMax,3);
 res = zeros(n1,1);
@@ -17,7 +18,6 @@ while ((k < kMax) && (err > tol))
   u = smoothJacobiDamped(f,u,m1,omega);
 
   % Alternative pre-smoothing options:
-  % u = smoothJacobi(f,u,m1);
   % u = smoothGaussSeidel(f,u,m1,'Forward');
 
   % Compute and apply coarse grid correction.
@@ -25,16 +25,24 @@ while ((k < kMax) && (err > tol))
   cgc = coarseGridCorrection(res);
   u = u+cgc;
 
-  % Compute errors.
-  err = norm(uExact-u,2);
+  % Compute errors in discrete 2-norm as the level 1 
+  % norm.
+  errVals(k+1,1) = norm(res,2);
   errVals(k+1,2) = norm(cgc,2);
-  errVals(k+1,3) = err;
+  errVals(k+1,3) = norm(uExact-u,2);
+  
+  % We use the exact error for the stopping criteria.
+  % In practice, the exact solution is not available, 
+  % and one can use either the residual or the coarse 
+  % grid correction as the measurement for the stopping
+  % criteria.
+  err = norm(uExact-u,2);
 
   k = k+1;
   
   % Print iteration information.
   fprintf('Two-grid iteration %d:\n',k);
-  fprintf('   residual  = %.6e\n',err);
+  fprintf('   residual  = %.6e\n',errVals(k,1));
   fprintf('   correction= %.6e\n',errVals(k,2));
   fprintf('   true error= %.6e\n',errVals(k,3));
 end

@@ -1,3 +1,18 @@
+%
+% JGSSORDriver.m
+%
+% Calling script for solving the 1D Poisson equation
+%
+%   -u'' = f
+%
+% on an interval with homogeneous Dirichlet boundary 
+% conditions using three classical iterative methods: 
+% Jacobi, Gauss-Seidel, and Successive Over-Relaxation.
+% The script compares convergence rates and iteration
+% counts for all three methods.
+%
+%% Initialization and Parameter
+
 % Clear command line window and workspace.
 clear; clc;
 
@@ -17,7 +32,7 @@ iterParam.h2 = h2;
 iterParam.kMax = kMax;
 iterParam.tol = tol;
 
-%Construct the right-hand-side vector, f.
+% Construct the right-hand-side vector, f.
 x = linspace(h,1.0-h,n)';
 A = gallery('tridiag',n,-1.0/h2,2.0/h2,-1.0/h2);
 wExact = exp(sin(3.0*pi*x))-1.0;
@@ -43,7 +58,8 @@ rng(SEED);
 w = rand(n,1)-0.5;
 
 % Gauss-Seidel iteration loop.
-[w,errVals(:,2),kStop(2)] = GaussSeidel(f,w,wExact,iterParam);
+[w,errVals(:,2),kStop(2)] = GaussSeidel(f,w,wExact,...
+                                        iterParam);
 
 % Plot Gauss-Seidel errors.
 figure(1)
@@ -68,8 +84,8 @@ hold on
 
 % Plotting the errors
 xlabel('$k$','Interpreter','latex');
-title('Jacobi, Gauss-Seidel, and SOR Iteration Errors',...
-  'Interpreter','latex');
+title(['Jacobi, Gauss-Seidel, and SOR ',...
+       'Iteration Errors'],'Interpreter','latex');
 legend(...
   '$\left\|{\bf w}-{\bf w}_{\rm J}^k\right\|$',...
   '$\left\|{\bf w}-{\bf w}_{\rm GS}^k \right\|$',...
@@ -93,6 +109,5 @@ text(0.7*kStop(1),500*tol,strcat(...
   'Interpreter','latex')
 printstr = strcat('Err_JGSSOR_',num2str(n),'.pdf');
 exportgraphics(gca, printstr)
-
 
 hold off

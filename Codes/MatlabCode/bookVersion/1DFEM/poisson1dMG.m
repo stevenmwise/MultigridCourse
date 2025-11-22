@@ -1,16 +1,27 @@
+%
+% poisson1DMG.m
+%
+% Multigrid calling script for solving the 1D Poisson
+% equation
+%
+%   -u'' = f
+%
+% on an interval with homogeneous Dirichlet boundary
+% conditions.
+%
 %% Initialization and Parameter
 
 % Clear command line window and workspace.
 clear; clc;
 
 % Tolerance of residual to stop multigrid iterations.
-tol = 1.0e-10;
+tol = 1.0e-09;
 
 % Number of interior cells at finest level.
-nL = 1023;
+nL = 255;
 
 % Number of multigrid levels.
-L = 9;
+L = 7;
 
 % Define the grid spacing at finest level.
 hL = 1/(nL+1);
@@ -37,10 +48,11 @@ end
 rng(1234);
 u = rand(nL,1)-0.5;
 
-% Construct the exact solution and necessary forcing vector.
+% Construct the exact solution and necessary forcing 
+% vector.
 x = linspace(hL,1.0-hL,nL)';
 AL = gallery('tridiag',nL,-1.0/hL,2.0/hL,-1.0/hL);
-uExact = exp(sin(2.0*pi*x))-1.0;
+uExact = exp(sin(3.0*pi*x))-1.0;
 f = AL*uExact;
 
 % Store parameters in a struct.
@@ -69,17 +81,20 @@ clf
 plot(x,u,'k-','LineWidth',1.5)
 xlabel('$x$','Interpreter','latex');
 ylabel('$u_L(x)$','Interpreter','latex');
-title('Finite Element Approximation of the Poisson Equation');
+title(['Finite Element Approximation of the ',...
+       'Poisson Equation']);
 axis([0.0,1.0,-1.0,2.0])
 printstr = strcat('Solution_nL_',num2str(nL),'.pdf');
 exportgraphics(gca,printstr)
 
 figure(2)
 clf
+
 semilogy(errVals(1:kStop,3),'bo','LineWidth',1.5)
 hold on
 semilogy(errVals(1:kStop,2),'rs','LineWidth',1.5)
-hold on
+semilogy(errVals(1:kStop,1),'gd','LineWidth',1.5)
+
 
 % Estimate the rate of contraction.
 rate = 1.0;
@@ -93,20 +108,32 @@ if kStop >= 4
 end
 
 xlabel('$k$','Interpreter','latex');
-title('Multigrid Iteration Errors','Interpreter','latex');
-legend('$\left\|{\bf u}_L^{\rm E}-{\bf u}_L^k\right\|_L$',...
+title('Multigrid Iteration Errors',...
+      'Interpreter','latex');
+legend(...
+  '$\left\|{\bf u}_L^{\rm E}-{\bf u}_L^k\right\|_L$',...
   '$\left\|{\bf u}_L^k-{\bf u}_L^{k-1} \right\|_L$',...
+  '$\left\|{\bf r}_L^k \right\|_L$',...
   'log-linear fit','Interpreter','latex');
 text(1.5,128*tol,...
-    strcat('$\gamma_{\rm comp} =\hspace{.1cm}$',...
-  num2str(rate,'%10.5e')),'FontSize',14,'Interpreter','latex')
+  strcat('$\gamma_{\rm comp} =\hspace{.1cm}$',...
+  num2str(rate,'%10.5e')),'FontSize',14,...
+  'Interpreter','latex')
 text(1.5,32*tol,strcat('$m_1 =\hspace{.1cm}$',...
-  num2str(MGParam.m1)),'FontSize',14,'Interpreter','latex')
+  num2str(MGParam.m1)),'FontSize',14,...
+  'Interpreter','latex')
 text(1.5,8*tol,strcat('$m_2 =\hspace{.1cm}$',...
-  num2str(MGParam.m2)),'FontSize',14,'Interpreter','latex')
+  num2str(MGParam.m2)),'FontSize',14,...
+  'Interpreter','latex')
 text(1.5,2*tol,strcat('$p =\hspace{.1cm}$',...
-  num2str(MGParam.p)),'FontSize',14,'Interpreter','latex')
+  num2str(MGParam.p)),'FontSize',14,...
+  'Interpreter','latex')
+text(1.5,0.5*tol,strcat('$\omega =\hspace{.1cm}$',...
+  num2str(MGParam.omega)),'FontSize',14,...
+  'Interpreter','latex')
 printstr = strcat('Err_nL_',num2str(nL),'_m1_',...
-    num2str(MGParam.m1),'.pdf');
+  num2str(MGParam.m1),'.pdf');
 exportgraphics(gca,printstr)
+grid on
+grid minor
 hold off

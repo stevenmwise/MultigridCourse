@@ -4,6 +4,9 @@ function z = BPXPreconditioner(r,MGParam)
 L = MGParam.L;
 
 % Phase 1: Restriction.
+% Since the residuals at different levels are of 
+% different lengths, we need to use cell instead of 
+% array.
 residuals = cell(L+1,1);
 residuals{L+1} = r;
 for l = L:-1:1
@@ -24,4 +27,5 @@ for l = 2:(L+1)
   zTemp = scaled{l}+prolongation(zTemp);
 end
 z = zTemp;
+
 end

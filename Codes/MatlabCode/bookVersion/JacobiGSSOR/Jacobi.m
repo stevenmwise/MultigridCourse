@@ -24,7 +24,9 @@ while ((k < kMax) && (err > tol))
   err = norm(wExact-w,2);
   k = k+1;
   errVals(k) = err;
+
 end
+
 kStop = k;
 
 end

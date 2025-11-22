@@ -2,7 +2,7 @@ function [rate] = contractionRates(errVals,kStop)
 
 kStop(:) = kStop(:)-mod(kStop(:),4);
 rate = zeros(3,1);
-%
+
 % Estimate the rates of contraction:
 if min(kStop) >= 4 
   for i = 1:3

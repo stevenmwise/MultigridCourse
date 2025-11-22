@@ -1,33 +1,49 @@
-%
-% THIS NEEDS TO BE CHECKED FOR CORRECTNESS AND BEAUTIFIED
-%
-function [x, iStop, err] = PCG( A, x0, f, xexact, maxit, tol, Prec )
-% The preconditioned conjugate gradient method to approximate 
-% the solution to
-  err = zeros(maxit,1);
-  x = x0;
-  r = f - A*x;
-  z = Prec(r);
-  p = z;
-  for its = 1:maxit
-     Ap = A*p;
-     denom = p'*Ap;
-     num = z'*p;
-     alpha = num/denom;
-     x = x + alpha*p;
-     r = r - alpha*Ap;
-     z = Prec(r);
-     denom = num;
-     num = z'*p;
-     beta = num/denom;
-     p = z + beta*p;
-     eee = norm( xexact - x );
-     err(its) = eee;
-     %fprintf( 'iteration = %d \t \t residual = %g \n', its, eee );
-     if eee < tol
-       iStop = its;
-       return;
-     end
+function [x,iStop,err] = PCG(A,xInitial,f,xExact,...
+                             maxIter,tolConvergence,Prec)
+
+% Preallocate error history
+% (err(1) for initial guess error).
+errorHistory = zeros(maxIter+1,1);
+
+x = xInitial;
+r = f-A*x;
+z = Prec(r);
+p = z;
+
+% Error of the initial guess.
+errorHistory(1) = norm(xExact-x);
+
+% PCG iterations. Loop runs maxIter times.
+for k = 2:maxIter+1
+  Ap = A*p;
+  denom = p'*Ap;
+  num = r'*z;
+  alpha = num/denom;
+
+  x = x+alpha*p;
+  r = r-alpha*Ap; 
+  zNew = Prec(r);
+  
+  denomBeta = num;
+  numBeta = zNew'*r;
+  beta = numBeta/denomBeta;
+  
+  p = zNew+beta*p;
+  z = zNew;
+
+  currentErrorNorm = norm(xExact-x);
+  errorHistory(k) = currentErrorNorm;
+
+  if currentErrorNorm<tolConvergence
+    iStop = k;
+    err = errorHistory(1:iStop);
+    return;
+
   end
-  iStop = maxit;
+end
+
+% If maxIter iterations are performed without converging.
+iStop = maxIter;
+err = errorHistory;
+
 end

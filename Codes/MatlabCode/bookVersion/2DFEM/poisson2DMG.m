@@ -1,10 +1,21 @@
+%
+% poisson2DMG.m
+%
+% Calling script for solving the 2D Poisson equation
+%
+% -\Delta u = f
+%
+% on a square domain with homogeneous Dirichlet boundary
+% conditions using the finite element method 
+% (iFEM package) with multigrid solver.
+%
 %% Initialization and Parameter Setting
 
 % Clear command line window and workspace.
 clear; clc; close all;
 
 % Tolerance of residual to stop multigrid iterations.
-tol = 1.0e-10;
+tol = 1.0e-09;
 
 % Number of multigrid levels.
 L = 5;
@@ -19,18 +30,19 @@ xUpper = [1.0,1.0];
 % Define the exact solution and source term.
 syms x y;
 px = [xUpper(1)-xLower(1),xUpper(2)-xLower(2)];
-u_exact = exp(sin(4.0*pi*x/px(1))*sin(4.0*pi*y/px(2)))-1;
-f = -diff(diff(u_exact,x),x)-diff(diff(u_exact,y),y);
+uExact = exp(sin(4.0*pi*x/px(1))*sin(4.0*pi*y/px(2)))-1;
+f = -diff(diff(uExact,x),x)-diff(diff(uExact,y),y);
 
 % Convert to MATLAB functions.
-f_func = matlabFunction(f,'Vars',{[x,y]});
-u_exact_func = matlabFunction(u_exact,'Vars',{[x,y]});
+fFunc = matlabFunction(f,'Vars',{[x,y]});
+uExactFunc = matlabFunction(uExact,'Vars',{[x,y]});
 
 %% Setting up the Mesh and Boundary Conditions
 
 % Initial coarse mesh.
-[node,elem] =...
-  squaremesh([xLower(1),xUpper(1),xLower(2),xUpper(2)],px(1));
+[node,elem] = squaremesh([xLower(1), xUpper(1),...
+                          xLower(2), xUpper(2)],...
+                         px(1));
 
 % Refine the mesh.
 for i = 1:L+1
@@ -48,10 +60,10 @@ bdFlag = setboundary(node,elem,'Dirichlet','all');
 pde.g_D = 0;
 
 % Forcing function.
-pde.f = f_func;
+pde.f = fFunc;
 
 % Exact solution for error calculations.
-pde.exactu = u_exact_func;
+pde.exactu = uExactFunc;
 
 % Multigrid solver parameters.
 option.solver                 = 'mg';
@@ -102,33 +114,38 @@ end
 
 % Labels and title.
 xlabel('$k$','Interpreter','latex');
-title('Multigrid Iteration Errors','Interpreter','latex');
-legend('$\left\|{\bf u}_L^k-{\bf u}_L^{k-1} \right\|_L$',...
+title(...
+  'Multigrid Iteration Errors','Interpreter','latex');
+legend(...
+  '$\left\|{\bf u}_L^k-{\bf u}_L^{k-1} \right\|_L$',...
   '$\left\|{\bf r}_L^k\right\|_L$',...
   'log-linear fit','Interpreter','latex');
 
 % Add annotations for parameters.
 text(1.5,2048*option.tol,strcat(...
   '$\gamma_{\rm comp} =\hspace{.1cm}$',...
-  num2str(rate,'%10.5e')),'FontSize',14,'Interpreter','latex');
+  num2str(rate,'%10.5e')),'FontSize',14,...
+  'Interpreter','latex');
 text(1.5,512*option.tol,strcat('$m_1 =\hspace{.1cm}$',...
-  num2str(option.mgoption.smoothingstep)),'FontSize',14,...
-  'Interpreter','latex');
+  num2str(option.mgoption.smoothingstep)),...
+  'FontSize',14,'Interpreter','latex');
 text(1.5,128*option.tol,strcat('$m_2 =\hspace{.1cm}$',...
-  num2str(option.mgoption.smoothingstep)),'FontSize',14,...
-  'Interpreter','latex');
+  num2str(option.mgoption.smoothingstep)),...
+  'FontSize',14,'Interpreter','latex');
 
 % Save figure as PDF.
 printstr = strcat('Err_nL_',num2str(nL(1)),'_m1_',...
   num2str(option.mgoption.smoothingstep),'.pdf');
 exportgraphics(gca,printstr)
+grid on
+grid minor
 hold off
 
 %% L2 Error Computation
 
 % Note about error types.
-fprintf(['Note: All the errors listed above are residual ',...
-  'errors from the iterative solver.\n']);
+fprintf(['Note: All the errors listed above are ',...
+  'residual errors from the iterative solver.\n']);
 
 L2_error = getL2error(node,elem,pde.exactu,soln.u);
 fprintf('\nFinal error in L2 sense = %g\n',L2_error);

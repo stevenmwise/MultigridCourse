@@ -1,4 +1,5 @@
-function [w,errVals,kStop] = GaussSeidel(f,w,wExact,iterParam)
+function [w,errVals,kStop] = GaussSeidel(f,w,wExact,...
+                                         iterParam)
 
 n = iterParam.n;
 h2 = iterParam.h2;
@@ -22,7 +23,9 @@ while ((k < kMax) && (err > tol))
   err = norm(wExact-w,2);
   k = k+1;
   errVals(k) = err;
+
 end
+
 kStop = k;
 
 end
