@@ -1,2 +1,2 @@
 # MultigridCourse
-My course on multigrid methods at the University of Tennessee, Fall 2024
+Repo for our book, Multigrid Methods, published by De Gruyter, 2026.
