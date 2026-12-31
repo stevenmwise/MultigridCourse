@@ -1,6 +1,9 @@
 function vRest = restriction(v)
 
 nf = length(v);
+if ~isvector(v) || nf < 3 || mod(nf+1,2) ~= 0
+  error('Restriction needs an odd number of at least 3 interior nodes.');
+end
 nc = (nf+1)/2-1;
 vRest = zeros(nc,1);
 

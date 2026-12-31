@@ -10,8 +10,10 @@ omegaPrime = 1.0-omega;
 switch sweepDirection
   case 'fwd'
     sweepIndex = [1:nf];
-  otherwise
+  case 'bwd'
     sweepIndex = [nf:-1:1];
+  otherwise
+    error('sweepDirection must be ''fwd'' or ''bwd''.');
 end
 
 u = applyBCs(u);

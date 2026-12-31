@@ -52,23 +52,38 @@ omega = 0.25*hSquared;
 [xR,iStopR,errR] = Richardson(A,w,f,wExact,...
                               maxIter,tol,omega);
 
+% Report each solver's final iterate, even when the plot stops earlier.
+names = {'CG','SD','Richardson'};
+counts = [iStopCG,iStopSD,iStopR];
+errors = [norm(wExact-xCG),norm(wExact-xSD),norm(wExact-xR)];
+for i = 1:3
+  fprintf('%s: %d updates, final error = %.4e',names{i},counts(i),errors(i));
+  if errors(i) > tol
+    fprintf(' (tolerance not reached)');
+  end
+  fprintf('\n');
+end
+
 %% Plotting Convergence History
 
-% Plotting range.
-plotRange = maxIter;
-
-% Create figure and plot.
+% CG and Richardson store the initial error. SD starts at update 1.
+plotRange = min([iStopCG,iStopSD,iStopR]);
+j = 1:plotRange;
 figure(1);
-plot(2:plotRange,errCG(2:plotRange),'ro-',...
-     2:plotRange,errSD(2:plotRange),'bx-',...
-     2:plotRange,errR(2:plotRange),'k*-');
-
-legend('CG','SD','Richardson $\omega = h^2/4$',...
-  'Interpreter','latex');
+clf;
+if plotRange > 0
+  plot(j,errCG(j+1),'ro-',j,errSD(j),'bx-',j,errR(j+1),'k*-');
+  legend('CG','SD','Richardson $\omega = h^2/4$',...
+    'Interpreter','latex');
+else
+  text(0.5,0.5,'No common updates','HorizontalAlignment','center');
+end
+xlabel('Iteration k');
+ylabel('Euclidean error norm');
 grid on;
 
 %% Save Plot
 
 % Define output filename.
 printStr = 'ComparePCG.pdf';
-print(figure(1),printStr,'-dpdf');
+exportgraphics(gca,printStr,'ContentType','vector');

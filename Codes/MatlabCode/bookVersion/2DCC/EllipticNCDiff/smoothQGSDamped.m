@@ -11,9 +11,11 @@ switch sweepDirection
   case 'fwd'
     xSweepIndex = [1:nf(1)];
     ySweepIndex = [1:nf(2)];
-  otherwise
+  case 'bwd'
     xSweepIndex = [nf(1):-1:1];
     ySweepIndex = [nf(2):-1:1];
+  otherwise
+    error('sweepDirection must be ''fwd'' or ''bwd''.');
 end
 
 u = applyBCs(u);

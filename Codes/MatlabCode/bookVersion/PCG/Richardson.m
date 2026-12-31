@@ -2,33 +2,31 @@ function [x,iStop,err] = Richardson(A,xInitial,f,...
                                     xExact,maxIter,...
                                     tolConvergence,omega)
 
-% Preallocate error history
-% (err(1) for initial guess value).
-errorHistory = zeros(maxIter+1,1);
+% iStop counts completed updates. err(k+1) is the error after k updates.
+validateattributes(maxIter,{'numeric'},{'scalar','integer','nonnegative','finite'});
+validateattributes(tolConvergence,{'numeric'},{'scalar','nonnegative','finite'});
+validateattributes(omega,{'numeric'},{'scalar','real','finite'});
+validateattributes(A,{'numeric'},{'square','nonempty','real','finite'});
+n = size(A,1);
+validateattributes(xInitial,{'numeric'},{'size',[n 1],'real','finite'});
+validateattributes(f,{'numeric'},{'size',[n 1],'real','finite'});
+validateattributes(xExact,{'numeric'},{'size',[n 1],'real','finite'});
+
 x = xInitial;
+iStop = 0;
+err = zeros(maxIter+1,1);
+err(1) = norm(xExact-x);
 
-% Initial residual norm.
-errorHistory(1) = norm(f-A*x);
-
-% Richardson iterations. Loop runs maxIter times.
-for k = 2:maxIter+1
+for k = 1:maxIter
   r = f-A*x;
-  x = x+omega*r;
-
-  % True error norm.
-  currentErrorNorm = norm(xExact-x);
-  errorHistory(k) = currentErrorNorm;
-
-  if currentErrorNorm<tolConvergence
-    iStop = k;
-    err = errorHistory(1:iStop);
-    return;
-
+  if err(k) <= tolConvergence || all(r == 0)
+    break
   end
+  x = x+omega*r;
+  iStop = k;
+  err(k+1) = norm(xExact-x);
 end
 
-% If maxIter iterations are performed without converging.
-iStop = maxIter;
-err = errorHistory;
+err = err(1:iStop+1);
 
 end

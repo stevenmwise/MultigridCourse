@@ -1,78 +1,1579 @@
-%%%%%%%%%%%%%%%%%%%%
-%
-% Multigrid Methods Errata
-%
-%%%%%%%%%%%%%%%%%%%%
-\documentclass{book}
-%%%%%%%%%%%%%%%%%%%%
+% Multigrid Methods (De Gruyter, 2026)
+% From MultigridCourse/Errata, run latexmk -pdf bookErrata.tex.
+\documentclass[openany]{book}
 
+\setlength{\textwidth}{6.25in}
+\setlength{\textheight}{8in}
+\setlength{\footskip}{1in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+\setlength{\emergencystretch}{2em}
 
-    \textwidth=6.25in
-    \textheight=8.0in
-    \hoffset = 0.0in
-    \voffset = 0.0in
-    \footskip=1in
-    \oddsidemargin=0in
-    \evensidemargin=0in
+% Mathematical packages from MultigridBook/Macros/multigridHead.tex.
+% Keep the standard book headings and use the installed AMS theorem package.
+\usepackage{cmbright,mathtools,amssymb,amsthm,etoolbox}
+\usepackage{bbm,aligned-overset,graphicx,booktabs,algorithm,algpseudocode}
+\usepackage[shortlabels]{enumitem}
+% The local mcode.sty is identical to MultigridBook/AddOnPackages/mcode.sty.
+\usepackage[framed,numbered,autolinebreaks]{MACROS/mcode}
+\usepackage{upquote} % Preserve straight quotes in verbatim MATLAB code.
+\usepackage[hidelinks]{hyperref}
+% Keep \mathbf (including the book's zero vector) bold at script sizes.
+\AtBeginDocument{\DeclareFontShape{OT1}{cmbr}{bx}{n}{<->cmbrbx10}{}}
+\hypersetup{pdftitle={Errata and Corrections for Multigrid Methods}}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Unmodified copy of MultigridBook/Macros/multigridSymbols.tex.
+\input{MACROS/multigridSymbols.tex}
 
-\usepackage{graphicx}
-\usepackage{tikz}
-\usetikzlibrary{calc}
-\usepackage{amsmath}
-\usepackage{epigraph}
-\usepackage{mathrsfs}
-\usepackage{mathtools}
-\usepackage{stmaryrd}
-\usepackage{amssymb}
-\usepackage{MACROS/amsthm}
-\usepackage{alltt}
-\usepackage{url}
-\usepackage{setspace}
-\usepackage{longtable}
-\usepackage{rotating}
-\usepackage{cmbright}
-\usepackage{fancyhdr}
-\usepackage{nicefrac}
-\usepackage{listings}
-\usepackage{subcaption}
+% From multigridHead.tex, for groups of equations with a printed parent tag.
+\makeatletter
+\newenvironment{varsubequations}[1]{%
+  \addtocounter{equation}{-1}%
+  \begin{subequations}
+  \renewcommand{\theparentequation}{#1}%
+  \def\@currentlabel{#1}%
+}{\end{subequations}\ignorespacesafterend}
+\makeatother
 
-\usepackage{MACROS/mydef}
-\usepackage{MACROS/boldfonts}
-\usepackage{xspace}
-\usepackage{enumerate}
-\usepackage{hyperref}
-\usepackage{makeidx}
-\usepackage[refpage]{nomencl}
-%%%%%%%%%%%%%%%%%%%%
+% Set the printed chapter number even when earlier chapters have no entries.
+\newenvironment{chaptercorrections}[2]{%
+  \setcounter{chapter}{\numexpr#1-1\relax}%
+  \chapter{#2}%
+  \begin{enumerate}[parsep=1pt plus 1pt minus 1pt]
+}{\end{enumerate}}
 
+\newcommand{\othercorrections}[1]{%
+  \chapter*{#1}%
+  \markboth{#1}{#1}%
+  \pdfbookmark[0]{#1}{#1}%
+}
 
+\title{Errata and Corrections for Multigrid Methods}
+\author{}
+\newcommand{\erratadate}{\today\par\vspace{2.5em}
+  \begin{minipage}{\textwidth}
+    \centering\normalsize
+    \textbf{Axiomatic Convergence Theory for Linear and Weakly Nonlinear Problems}\par\smallskip
+    Abner J. Salgado, Steven M. Wise, and Calvin Wong\par
+    De Gruyter, 2026\par\medskip
+    Page numbers refer to the printed book.
+  \end{minipage}}
+\date{\erratadate}
 
-	\title{Errata and Corrections for Multigrid Methods}
-%%%%%%%%%%%%%%%%%%%% Document
-	\begin{document}
+\begin{document}
+\maketitle
 
+\othercorrections{Front matter}
+\begin{enumerate}
 
-	\maketitle
+\item Page IX, Preface, first line. Change “the value of such constant” to
+“the value of such a constant.”
 
-	\chapter{Classical Iterative Methods}
+\item Page XI, Acknowledgment, second paragraph. Change “who during his
+studies” to “who, during his studies” to pair the commas around the phrase
+ending with “Tennessee.”
 
-	\begin{enumerate}
-	\item 
- 
-	\end{enumerate}
-	
-	\chapter{The Preconditioned Conjugate Gradient Method}
-	\begin{enumerate}
-	\item 
- 
-	\end{enumerate}
-	
-		\chapter{The Two-Grid Algorithm}
-	\begin{enumerate}
-	\item 
- 
-	\end{enumerate}
+\item Page XI, Acknowledgment, paragraph by AJS. Change “Thank you Steve for
+bringing me along” to “Thank you, Steve, for bringing me along.”
 
-	\end{document}
+\item Page XIII, Contents, Section 2.3. The title should read “The zero-start
+preconditioned conjugate gradient method.” Make the same change in the heading
+on page 50 and the running heads on pages 51 and 53. See Definition 2.3.1.
+
+\end{enumerate}
+
+% To add a correction, insert an item inside the relevant chapter in
+% printed page order. Use $...$ or \[ ... \] for mathematics.
+% \item Page [number], [theorem, equation, or line]. [Correction.]
+% For a chapter with no corrections, comment out its entire block.
+% The following chapter will keep its printed chapter number.
+
+\begin{chaptercorrections}{1}{Classical iterative methods}
+
+\item Page 2, paragraph above Definition 1.1.1. Change “$\vv\vu^\top$ is
+a matrix $\Rnn$” to “$\vv\vu^\top$ is a matrix in $\Rnn$.”
+
+\item Page 4, Definition 1.1.7, last sentence. Insert “to” after “symmetric
+with respect.”
+
+\item Page 6, Proposition 1.1.15. The first sentence should read “Let
+$\msfA\in\Rnn$ be SPD with respect to an inner product
+$(\cdot,\cdot)_\star$, and let $\norm{\cdot}_\star$ denote the induced
+matrix norm.” The inner product determines symmetry and positive
+definiteness. Its induced norm enters the condition number.
+
+\item Page 6, Remark 1.2.3, first sentence. Delete the comma between
+“especially” and “when.”
+
+\item Page 7, end of Remark 1.2.3. Change “SPD with respect the inner
+products” to “SPD with respect to the inner products.”
+
+\item Page 8, Theorem 1.3.2. Insert a period after “The following
+statements are equivalent.”
+
+\item Page 13, heading of Proposition 1.4.8. Change “Diagonal dominant
+matrix” to “Diagonally dominant matrix.”
+
+\item Page 18, Remark 1.4.16, first display. Use the identity matrix
+$\msfI$ in the first line, giving
+$\msfT_{\rm BGS}=\msfI-(\msfD-\msfU)^{-1}\msfA$.
+
+\item Page 19, first display. The last step of the backward Gauss--Seidel
+sweep uses the already updated components $2,\ldots,n$. It should read
+\[
+  u_1^{k+1}=\frac{f_1-\sum_{j=2}^{n}a_{1,j}u_j^{k+1}}{a_{1,1}}.
+\]
+
+\item Page 21, proof of Theorem 1.4.19, optimality argument. Treat
+$\lambda_1=\lambda_n$ separately. In this case the two absolute values
+agree for every $\omega$, and $\rho=|1-\omega\lambda_1|$ is minimized at
+$\omega=1/\lambda_1$. The argument using Figure 1.2 applies when
+$\lambda_1<\lambda_n$.
+
+\item Pages 22--24, Section 1.5, Propositions 1.5.2 and 1.5.3, Lemma 1.5.5,
+and Remark 1.5.6. The combined iterations have the form (1.2.1).
+They are GLISs in the sense of Definition 1.2.1 only when the resulting
+iterator is invertible. For example, with $\msfA=\msfI$, the iterators
+$\msfI$ and $-\msfI$ give a zero additive iterator. Two copies of $2\msfI$
+give a zero multiplicative iterator, including in the symmetrized case.
+For an invertible skew-symmetric $\msfB$, the symmetrized additive
+iterator is zero.
+
+\item Page 24, proof of Lemma 1.5.5 and last display of Remark 1.5.6.
+Delete the initial “$\msfB=$” in both formulas for the combined
+iterators. They should read
+\[
+  \msfB_{\rm SM}=\msfB+\msfB^\top-\msfB^\top\msfA\msfB,
+  \qquad
+  \msfB_{\rm SA}\coloneqq\msfB+\msfB^\top.
+\]
+
+\item Page 25, Proposition 1.5.8. Change “symmetric Gauss Seidel method”
+to “symmetric Gauss--Seidel method.” The first line of the proof uses
+the factored expression (1.5.7). Change the reference from (1.5.6) to
+(1.5.7).
+
+\item Page 28, proof of Lemma 1.6.3, first display. Transposing a scalar
+preserves its sign. The end of the calculation should read
+\[
+  -(\msfQ_{\rm A}\vy)^\top\vy
+  =-\vy^\top\msfQ_{\rm A}\vy
+  =-\inner{\msfQ_{\rm A}\vy,\vy}.
+\]
+
+\item Page 30, proof of Theorem 1.6.6. Remove the period after
+$-\tfrac12\msfA$ in the first line of the calculation of $\msfQ_2$.
+The equality continues on the next line.
+
+\item Pages 32 and 33, last display on page 32 and first display on
+page 33. The final row of (1.7.5) contributes $h^2 f_n$ in both updates.
+The Gauss--Seidel and SOR formulas should include, respectively,
+\[
+  w_n^{k+1}=\frac{h^2 f_n+w_{n-1}^{k+1}}2,\qquad
+  z_n^k=\frac{h^2 f_n+w_{n-1}^{k+1}}2.
+\]
+See Listing 1.1, line 21, and Listing 1.2, line 26.
+
+\item Page 38, caption of Listing 1.3. Change \texttt{JGSORDriver.m}
+to \texttt{JGSSORDriver.m}, as in the file list.
+
+\item Pages 38--43, MATLAB listings. The corrected course code estimates
+each contraction factor separately and omits the estimate unless all
+three error samples required by Listing 1.7 are positive and finite.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{2}{The preconditioned conjugate gradient method}
+
+\item Page 44, Lemma 2.1.1, first sentence. Insert a comma after
+“defined in (2.1.1).”
+
+\item Page 44, proof of Lemma 2.1.1, first display. The remainder can
+depend on the direction of $\vd$. Use the bound
+\[
+ \abs{\Phi(\vv+\vd)-\Phi(\vv)-\Diff\Phi(\vv)^\top\vd}
+ \leq\varepsilon(\norm{\vd}),\qquad
+ \varepsilon(t)=\tfrac12\norm{\msfB\msfM}t^2.
+\]
+This follows from the exact remainder on page 45.
+
+\item Page 46, Section 2.2, first paragraph. Change “a descent direction”
+to “a search direction.” For arbitrary $\vp\ne\vo$, the directional
+derivative $\phi'(0)=-(\vp,\vg)_\star$ need not be negative.
+
+\item Pages 47, 50, and 57, Remark 2.2.2 and Definitions 2.3.1 and 2.5.1.
+Before computing $\lambda_k$ or $\alpha_k$, add “If $\vrk=\vo$, stop
+and set $\vu^j=\vuk$ for $j\ge k$.” Otherwise an exact solution,
+including an exact starting guess, leads to a zero denominator.
+
+\item Pages 48, 55, and 58, Theorems 2.2.4, 2.4.1, and 2.5.3.
+In the definition of $\kappa$, replace $\kappa(\msfB\msfA)$ by
+$\kappa_{\msfA}(\msfB\msfA)$. The eigenvalue ratio is correct for the
+norm induced by the $\msfA$-inner product, in which $\msfB\msfA$ is
+self-adjoint. The Euclidean condition number of Definition 1.1.14 can
+differ from this ratio. See Propositions 1.1.12 and 1.1.15.
+
+\item Page 49, Example 2.2.6, end of the first paragraph. Replace the
+last sentence with “We do not need bounds on the spectrum of
+$\msfB\msfA$. The method chooses the step length by line minimization.”
+For an initial error along one eigenvector, the iteration reveals only
+that eigenvalue.
+
+\item Page 49, Example 2.2.6, following the matrix display. The rotation
+by $\theta$ radians is clockwise, since
+$\msfQ(1,0)^\top=(\cos\theta,-\sin\theta)^\top$.
+
+\item Page 50, Figure 2.1 and the paragraph below it. The steps are
+\emph{nearly} parallel to the coordinate axes. For the given data,
+$\vul-\vuo\approx(0.00434,-0.53136)^\top$. Proposition 2.2.5 gives
+orthogonality of consecutive steps here, which does not imply alignment
+with the axes.
+
+\item Page 51, Proposition 2.3.3. Insert $\dim$ before the second Krylov
+space in the last display. The inequality should read
+\[
+  0\leq \dim\krylov_{j+1}(\msfM,\vz)-\dim\krylov_j(\msfM,\vz)\leq 1.
+\]
+
+\item Pages 52--54, proof of Theorem 2.3.4, induction and first step.
+Set $\krylov_0=\{\vo\}$, so that $\vuo=\vo$ is the Ritz approximation
+on $\krylov_0$. The induction hypothesis is that $\vuk$ is the Ritz
+approximation on $\krylov_k$. Membership in $\krylov_k$ alone does
+not give Galerkin orthogonality. For $\bar{\vr}^{\,0}\ne\vo$, choose
+$\bar{\vp}^{\,0}=\msfB\bar{\vr}^{\,0}$, giving $\bar\alpha_0=\alpha_0$
+directly. The formulas involving $k-1$ apply only for $k\geq1$.
+On page 53, in the assertion about residuals and search directions,
+replace “for all $k\in\N_0$” by “for all iterations before termination.”
+Only the iterates are extended after convergence.
+
+\item Page 52, proof of Theorem 2.3.4, following the calculation of
+$\bar{\vz}^{\,k}$. Galerkin orthogonality is the second assertion of
+Proposition 2.1.3. Change “Proposition 2.1.2” to “Proposition 2.1.3.”
+
+\item Page 53, proof of Theorem 2.3.4, second display. The function to
+minimize is $\Phi(\vuk+\lambda\bar{\vp}^{\,k})$. The starting point
+of the line search is $\vuk$, as in Problem 2.7.
+
+\item Page 53, proof of Theorem 2.3.4, residual update. Use
+$\bar\alpha_k$ in both places where $\alpha_k$ appears. The equality
+of the two step lengths is established just below this display.
+
+\item Page 54, proof of Theorem 2.3.4. Change “Up to the definition of
+$\beta_k$” to “Up to the definition of $\beta_{k-1}$.” Insert a minus sign
+before the leftmost fraction in each of the next two displays. Since
+$\bar\alpha_{k-1}\msfA\bar{\vp}^{\,k-1}=\bar{\vr}^{\,k-1}-\bar{\vr}^{\,k}$,
+the coefficient of $\bar{\vp}^{\,k-1}$ is
+\[
+  -\frac{\inner{\msfA\bar{\vz}^{\,k},\bar{\vp}^{\,k-1}}}
+        {\inner{\msfA\bar{\vp}^{\,k-1},\bar{\vp}^{\,k-1}}}
+  = \frac{\inner{\msfB\bar{\vr}^{\,k},\bar{\vr}^{\,k}-\bar{\vr}^{\,k-1}}}
+         {\inner{\msfB\bar{\vr}^{\,k-1},\bar{\vr}^{\,k-1}}}
+  = \beta_{k-1}.
+\]
+
+\item Page 55, proof of Theorem 2.4.1, following the definition of
+$\mathcal P$. The map
+$\mathcal P\mapsto\mathcal P(\msfB\msfA)\vp^0$ is a surjection from
+$\poly_{k-1}$ onto $\krylov_k$. It need not be a bijection. For example,
+if $\msfB\msfA=\msfI$ and $k=2$, the polynomials $1$ and $t$ have the
+same image.
+
+\item Page 55, last display. Remove the square from the matrix norm.
+The equality should read
+\[
+  \norm{\mathcal Q(\msfB\msfA)}_{\msfA}
+    =\max_{\lambda\in\sigma(\msfB\msfA)}|\mathcal Q(\lambda)|.
+\]
+Keep the squared norm in the preceding error estimate.
+
+\item Page 56, equation (2.4.1), second branch. For $|t|>1$, use
+\[
+  T_m(t)=(\operatorname{sgn}t)^m
+  \cosh\!\left(m\operatorname{arcosh}|t|\right).
+\]
+The real inverse hyperbolic cosine requires an argument at least one.
+The sign factor gives $T_m(-t)=(-1)^mT_m(t)$. This also applies to
+Problem 2.8.
+
+\item Page 56, proof of Theorem 2.4.1, before the formula involving
+$T_k(1/\rho)$. If $\lambda_1=\lambda_n$, take $\mathcal Q(t)=1-t/\lambda_1$
+to obtain zero in the minimax problem for $k\geq 1$. The formula with
+$1/\rho$ applies when $\lambda_1<\lambda_n$, in which case $0<\rho<1$.
+
+\item Page 58, Theorem 2.5.3, after $\vuk=\vuo+\vz^k$. The iterate
+$\vuk$ minimizes $\Phi$ over
+\[
+  \{\vuo\}+\krylov_k(\msfB\msfA,\msfB\vr^0),\qquad
+  \vr^0=\vf-\msfA\vuo.
+\]
+The correction $\vz^k$ belongs to the linear Krylov subspace. The first
+search direction is $\msfB\vr^0$ by (2.5.1). Keep $\vg=\msfB\vf$ in
+the objective. This corrects the statement used in Problem 2.10.
+
+\item Page 58, Section 2.6, first paragraph. Change “and substitute the
+identity preconditioner code easily” to “and substitute it for the identity
+preconditioner code.”
+
+\item Page 58, Section 2.6, second and last paragraphs. The code uses
+$\omega=h^2/4$, where $h$ is the grid spacing of Section 1.7. Replace
+$h_L^2/4$ by $h^2/4$. Replace the final sentence with “The Richardson
+parameter $h^2/4$ is half the optimal value $h^2/2$.” Indeed, the extreme
+eigenvalues of (1.7.4) sum to $4/h^2$. See Theorem 1.4.19 and Listing 2.5,
+lines 11--12, 51, and 66.
+
+\item Page 59, Figure 2.2. Shift all three curves one unit to the left.
+The points at abscissae $2,\ldots,63$ represent the errors after
+$1,\ldots,62$ updates. The figure omits the 63rd update. In the
+legend, change $\omega=h_L^2/4$ to $\omega=h^2/4$.
+
+\item Pages 61--69, MATLAB listings. For an exact initial guess, stop
+before computing a step length and report zero updates. Count only
+completed updates. The CG and Richardson histories include the initial
+error, whereas the SD history in Listing 2.2 starts after the first
+update. For Richardson, record the true error also at step zero. The
+course code now compares all three errors after each update.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{3}{The two-grid algorithm}
+
+\item Pages 70, 74, and 77, introduction, opening of Section 3.2, and
+last assertion of Theorem 3.3.1. The two-grid iteration has the form
+(1.2.1) with $\Bl=(\Il-\El)\Al^{-1}$. It is a GLIS in the sense of
+Definition 1.2.1 when $\Bl$ is invertible. For example, if
+$m_1=m_2=0$ and $n_0<n_1$, then $\Bl=\Po\Ao^{-1}\Ro$ has rank $n_0$
+and is singular. The representation in Problem 3.2 still holds.
+
+\item Page 71, proof of Proposition 3.1.3. Insert “be” in
+“Let $\vw\in\Rno$ be an arbitrary nonzero vector.”
+
+\item Page 71, Remark 3.1.4, last paragraph. Begin the description of
+dimension reduction with “When $n_1>n_0$, $\Ro$ sends” and apply the
+same qualification to $\Po$. Definition 3.1.1 also permits $n_1=n_0$,
+in which case both matrices are invertible.
+
+\item Pages 72--73, 75, and 78. In Definition 3.1.5 take
+$\Sl\in\Rnlnl$ as the smoothing matrix. To call the smoothing steps
+GLISs in Remark 3.1.8 and on page 75, assume that $\Sl$ is invertible,
+as required by Definition 1.2.1. The formula in Remark 3.3.2 also
+requires this hypothesis because it uses $\Sl^{-1}$ and $\Sl^{-\top}$.
+
+\item Page 73, Definition 3.1.5, last sentence. Change “the number of
+pre- and postsmoothing steps” to “the numbers of pre- and postsmoothing
+steps.”
+
+\item Page 74, Remark 3.1.10. The display following “In general” should
+read $\Po\vqol\ne\vell$. The coarse correction $\vqol$ must be prolonged
+to the fine grid before the two vectors can be compared.
+
+\item Page 77, Theorem 3.3.1, second sentence. Insert “in” before
+“Definition 3.1.9.”
+
+\item Pages 78--80, Remark 3.3.2, Theorem 3.3.3, its proof on page 79,
+and Problem 3.3. Replace “iff” by “if” in the claims relating symmetry
+to $m_1=m_2$. Equal smoothing counts suffice, but the converse fails.
+For example, let $n_1=2$, $n_0=1$, $\Al=\Il$, $\Ro=[1\ \ 0]$,
+$\Po=\Ro^\top$, $\Ao=[1]$, and $\Sl=\tfrac12\Il$. Then
+\[
+  \Kl=\tfrac12\Il,\qquad
+  \El=2^{-(m_1+m_2)}\diag(0,1),\qquad
+  \Bl=\Il-\El.
+\]
+Both $\El$ and $\Bl$ are symmetric even when $m_1=1$ and $m_2=2$.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{4}{Fourier analysis of the two-grid algorithm}
+
+\item Page 81, second paragraph. The last sentence should read
+“However, the presentation in [33], with its simplicity and brevity, is
+always inspiring and certainly worth reading.”
+
+\item Page 81, Section 4.1.1. Change “The number of fine grid points”
+to “The number of interior fine grid points.” With the endpoints,
+(4.1.1) gives $n_1+2$ points.
+
+\item Page 82, last sentence. Change “is subspace of $S_1$” to
+“is a subspace of $S_1$.”
+
+\item Page 87, paragraph above Lemma 4.2.2. Change “Its essence are the
+polynomial bounds” to “Its essence lies in the polynomial bounds.”
+
+\item Page 87, Lemma 4.2.2. Include $x=\pi/2$ in (4.2.3), (4.2.4),
+and the opening line of the lower-bound proof. The proof gives both
+strict inequalities for $x\in(0,\pi/2]$, as needed on pages 89 and 93.
+Keep the intervals for $\xi$ open.
+
+\item Page 88, proof of Lemma 4.2.2, last display. Replace the period
+after $x^2/3<1-\cos(x)$ with a comma before “which is the upper bound
+(4.2.4).”
+
+\item Page 90, Definition 4.2.4. Begin with “Let $f:D\to\R$, where
+$D\subseteq(0,1]$ has $0$ as an accumulation point.” Require the bounds
+for all $x\in D\cap(0,x_0)$. Continuity at zero would exclude the
+divergent example in Remark 4.2.5. This formulation also allows the
+discrete grid spacings used there.
+
+\item Page 91, Definition 4.3.1. Require $\msfA$ to be nonsingular
+\emph{with nonzero diagonal entries}. Nonsingularity alone does not
+ensure that $\msfD^{-1}$ exists.
+
+\item Page 92, Theorem 4.3.3. The conclusion should read
+$1-C\omega h_1^2\leq\rho(\Kl)<1$. For $\omega=1$ and $h_1=1/2$ the
+spectral radius is zero. In the proof, $\sin^2 x$ can exceed $1/2$
+on $(0,\pi/2)$, so the eigenvalues need not all be positive.
+By (4.3.6) they decrease with $k$, and the two extreme values sum to
+$2(1-\omega)\geq0$. Thus
+\[
+ -\muslsl(\omega)\leq\mu_1^{(n_1)}(\omega)
+ =1-\omega-\omega\cos(\pi h_1)
+ \leq\muslsk(\omega)\leq\muslsl(\omega)<1.
+\]
+This gives $\rho(\Kl)=\muslsl(\omega)$ as claimed.
+
+\item Pages 94 and 95, last sentence of Section 4.4 on page 94 and
+Remark 4.4.2. Qualify the statements about nonsymmetry and different
+eigenvectors by $n_1\geq2$. For $n_1=1$ the matrices are scalars.
+
+\item Page 95, Theorem 4.4.1 and (4.4.1), also Problem 4.2 on page 126.
+Restrict the eigenpair formula to \emph{nonzero} eigenvalues, with
+$1\leq k\leq\lfloor n_1/2\rfloor$. Zero is an eigenvalue
+with algebraic multiplicity $\lceil n_1/2\rceil$ and eigenspace
+$\Span\{(1,0,\ldots,0)^\top\}$. The indices $k$ and $n_1+1-k$ give
+opposite vectors with the same eigenvalue. For odd $n_1$ the middle
+index gives the zero vector. To check the multiplicity, the leading
+principal determinants of $h_1[\lambda(\msfD-\msfL)-\msfU]$ satisfy
+\[
+ d_0=1,\qquad d_1=2\lambda,\qquad
+ d_j=2\lambda d_{j-1}-\lambda d_{j-2}.
+\]
+The lowest power of $\lambda$ in $d_{n_1}$ is $\lceil n_1/2\rceil$,
+and $\ker\Kl=\ker\msfU$.
+
+\item Pages 97--98, Theorem 4.5.6. Before defining $S(\omega)$, extend
+the expression (4.3.6) by setting $\mu_1^{(n_1+1)}(\omega)=1-2\omega$.
+This extra endpoint is not an eigenvalue index of $\Kl$. For the
+extended high-frequency range the maximum is
+$\max\{1-\omega,|1-2\omega|\}$, minimized at $\omega=2/3$.
+For the finite set of high-frequency modes in Definition 4.5.5 alone,
+the minimizing parameter is $2/(2+\cos(\pi h_1))$.
+
+\item Page 104, Remark 4.6.7, first sentence. Change “the respective
+restriction and prolongation matrices” to “the respective prolongation
+and restriction matrices.”
+
+\item Page 107, Remark 4.7.2. Both alternative restrictions differ from
+$\Po^\top$. Injection preserves the Galerkin identity (3.1.1)
+in this example. The odd rows of $\Al\Po$ vanish and the even rows
+form $\Ao$. Consequently,
+\[
+ \widetilde{\msfR}_0\Al\Po=\Ao,\qquad
+ \tfrac12\Ro\Al\Po=\tfrac12\Ao.
+\]
+See Definition 3.1.1 and Theorem 4.6.9.
+
+\item Page 110, Remark 4.8.4. Change “is related to that of a trigonometric
+function” to “is related to a trigonometric function.”
+
+\item Page 117, Table 4.2. The values of $\gamma(m_1)$ for $m_1=2$ and
+$m_1=\infty$ should be $0.78174$ and $0.70711$, respectively.
+Equation (4.8.11) gives $\sqrt{11/18}$ and $1/\sqrt{2}$ before rounding.
+
+\item Page 118, last paragraph. Change “These are later squashed” to
+“This is later squashed,” referring to the high-frequency error.
+
+\item Page 123, caption of Figure 4.19. Change “Figures 4.14 and 4.18”
+to “Figures 4.14 and 4.17.” These two figures and Figure 4.19 use
+$\omega=2/3$ with $m_1=3,10,20$, respectively. Figure 4.18 changes
+$\omega$ to $1/2$.
+
+\item Pages 127--134, MATLAB listings. The two-grid solver stops on the
+Euclidean norm of the nodal error. There are $n_1$ interior nodes.
+The first and last residual entries in Listing 4.11 correspond to nodes
+$1$ and $n_1$, whereas the boundary nodes are $0$ and $n_1+1$.
+The two-grid code in the course materials has been corrected.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{5}{An energy-norm analysis of the two-grid method}
+
+\item Page 139, Section 5.2, first sentence. Change “from the damped
+Jacobi to Richardson method” to “from the damped Jacobi method to
+Richardson's method.”
+
+\item Page 143, statement of Theorem 5.4.1. Change “Theorem 5.1.3 and
+Lemma 5.3.2” to “Theorems 5.1.3 and 5.3.2.” See page 141.
+
+\item Page 143, proof of Theorem 5.4.1. Change “Thus, for all $\ell\geq0$”
+to “Thus, for all $k\geq0$.” The estimate relates $\velkl$ to $\velk$.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{6}{Multigrid: algorithms and axiomatic convergence theory}
+
+\item Page 155, proof of Corollary 6.2.7. The identity also uses
+$\Rselml=\Pselml^\top$, common to (G1) and (G2). The definitions of
+$\Piselml$ and $\tPisel$ alone do not suffice. For
+$\Rselml=r\Pselml^\top$ one obtains
+\[
+ \normAselml{\Piselml\vusel}^2
+   = r\innerAsel{\tPisel\vusel,\vusel}.
+\]
+
+\item Page 155, proof of Theorem 6.2.8, induction hypothesis. Use
+$\vuselml,\vvselml\in\Renlml$ as the vectors on level $\ell-1$.
+Before the next display, write “and, if either (G1) or, equivalently,
+(G2) holds,” since the theorem assumes this additional hypothesis
+for its positive semidefiniteness conclusion.
+
+\item Page 156, proof of Theorem 6.2.8. Change “we did not assumed”
+to “we did not assume.”
+
+\item Page 159, Assumption 6.4.2 (S1). Before (S1a), specify that the
+bound holds for every integer $m\geq1$, every $1\leq\ell\leq L$, and
+every $\vusel\in\Renl$, with the same constant $C_{\mathrm{S}1}$.
+
+\item Pages 159 and 162, Theorems 6.5.1 and 6.5.3. In the opening
+sentences, separate the hypotheses by commas, giving “$L=1$ (two-grid),
+$m_1=m\geq1$, and $m_2=0$ (one-sided).”
+
+\item Page 160, Lemma 6.5.2 and its proof. Use $1\leq\ell\leq L$ in
+both opening sentences. Definition 6.4.1 and (6.4.1) specify Richardson
+smoothing only on positive levels. Level zero uses a direct solve.
+
+\item Page 162, Theorem 6.5.3. Specify Richardson's \emph{smoother}
+from Definition 6.4.1, with $\omega=1/\Laml$ as in (6.4.1).
+Arbitrary positive Richardson parameters need not give stability.
+
+\item Page 162, proof of Theorem 6.5.3. In the paragraph applying (A2)
+and the following display, use $\vusl\in\Rnl$ throughout and replace
+the inner product subscript $\Asel$ by $\Al$. The estimate is on level 1.
+
+\item Page 166, first display, end of the proof of Theorem 6.6.1.
+Change the first equality to $\leq$, keeping the final equality to
+$\gamma$. The lower bound on $m$ in (6.6.1) gives an upper bound
+on $m^{-1/2}$.
+
+\item Page 173, proof of Lemma 6.8.1, equation (6.8.3). Replace (6.5.5)
+above the inequality by (6.5.6). For $0\leq j\leq i$, the step uses
+$0\leq\muselsk\leq1$ to deduce $(\muselsk)^i\leq(\muselsk)^j$.
+
+\item Page 173, last display, third line. Both occurrences of $\vusel$
+should be $\vvsel$. The expression is
+\[
+ \rhosel^{-1}\Lamsel
+ \innerAsel{(\Isel-\Ksel)\Kselsm\vvsel,\Kselsm\vvsel}.
+\]
+
+\item Page 175, first sentence of Section 6.9. Delete the comma in
+“conditions (G0)--(G2), fail.”
+
+\item Page 175, Assumption 6.9.1, (G3a). Restore the level index on
+the second vector and exclude zero from the strict inequality. Write
+\[
+  \Asel=\Asel^\top,\qquad
+  \vvsel^\top\Asel\vvsel>0,\qquad
+  \forall\,\vvsel\in\Renl_{\star},\quad 0\leq\ell\leq L.
+\]
+
+\item Page 178, proof of Lemma 6.9.8, first sentence. Theorem 6.2.8
+assumed $r=1$. Its self-adjointness argument extends to
+$\Rselml=r\Pselml^\top$ by including the factor $1/r$ when passing
+to the coarse level, as in (6.9.8). Specifically,
+\[
+  \innerAsel{\Pselml\vwselml,\vvsel}
+    =r^{-1}\innerAselml{\vwselml,\Piselml\vvsel}.
+\]
+The factor cancels on returning to the fine level.
+
+\item Page 180, last sentence before (6.9.11). Change $\Esel^p$ to
+$\Eselml^p$. The term dropped in the estimate involves the positive
+semidefinite power on level $\ell-1$.
+
+\item Pages 184--185, Theorem 6.9.15. Assumption (A2) permits $\alpha=1$,
+whereas Lemma 6.9.14 assumes $0<\alpha<1$. At the endpoint, set $K_1=K$
+in (6.9.14). Before applying (A2), observe that if $\vwsel=\Kselsm\vvsel=\vo$,
+the preceding bound gives $T_\ell=0$. This includes $\vvsel=\vo$ and
+avoids $0^0$ in the estimate using (A2) and division by zero when defining $x$.
+Otherwise $0<x\leq1$. When $\alpha=1$, omit the zeroth power of
+$\normAsel{\vwsel}$ and use the estimate on page 185 directly.
+With $\gamma=M/(M+m)$, the factor multiplying $\normAsel{\vvsel}^2$ satisfies
+\[
+  (1-\gamma^2)\frac{K}{m}(1-x)+\gamma^2 x\leq\gamma.
+\]
+Indeed, (6.9.16) gives $M\geq2K$, so
+$(1-\gamma^2)K/m=(1+\gamma)K/(M+m)\leq\gamma$.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{7}{Multigrid and the conforming finite element method}
+
+\item Page 188, Remark 7.1.4. Change “With very little modifications”
+to “With very little modification.”
+
+\item Page 195, proof of Lemma 7.3.1, positivity. In the second argument
+of $\BilinA$, change the summation index from $j$ to $i$. The expression
+should read
+\[
+  \bil{\sum_{j=1}^{\nsel}\vselsj\psiselsj,
+       \sum_{i=1}^{\nsel}\vselsi\psiselsi}.
+\]
+
+\item Page 197, Remark 7.3.6. Change “such estimate is, in general, false”
+to “such an estimate is, in general, false.”
+
+\item Page 197, proof of Lemma 7.3.7. After the definition of
+$\omega_{\ell,i}$, replace “satisfies $\diam\omega_{\ell,i}=C\hsel$,
+where the constant depends only on the shape regularity of the mesh”
+by “satisfies $\diam\omega_{\ell,i}\leq 2\hsel$.” Every point of the
+patch is within $\hsel$ of $\vNselsi$.
+
+\item Pages 197--198, proof of Lemma 7.3.8. Exclude the zero function
+from the Rayleigh quotients. Use $0\neq v\in H^1_0(\Omega)$ under the
+infimum on page 197 and $0\neq\vsel\in\Vsel$ under each of the three
+minima and the $\argmin$ on page 198.
+
+\item Pages 200--201, proof of Theorem 7.3.11, lower bound in (7.3.9).
+Replace “and let $\hat{v}_\ell\in\Vsel$ be the function from Lemma 7.3.8”
+by “and, for $\ell\geq\ell_0$, let $\hat{v}_\ell$ be the function from
+Lemma 7.3.8. For $\ell<\ell_0$, take $\hat{v}_\ell=v_0$ for a fixed
+nonzero $v_0\in V_0$, which exists by Remark 7.2.3.” By nesting,
+$v_0\in\Vsel$. Enlarge $C_{\rm P}^*$, if necessary, to include
+$\bil{v_0,v_0}/\norm{v_0}_{L^2(\Omega)}^2$. This constant can depend
+on the initial mesh but is independent of $\ell$ and $L$.
+
+\item Page 202, proof of Theorem 7.4.1. In the last factor of the
+Cauchy--Schwarz estimate, replace $u-w$ by $u-w_h$. The subsequent phrase
+should read “since $w_h\in\Vh$ is arbitrary.”
+
+\item Page 202, Definition 7.4.2. Change “Theorem 7.1.3” to
+“Theorem 7.4.1.” The two sets of vertices should read
+$\{\vN_{h,j}\}_{j=1}^{n_h}$ and $\{\vN^+_{h,j}\}_{j=1}^{n_h^+}$.
+
+\item Pages 205--206, proof of Lemma 7.4.10. Change “However,
+$\usel\notin\Hll$” to “However, $\usel$ need not belong to $\Hll$.”
+On page 206, change the sentence beginning “The fact that” to
+“The argument does not require $\usel$ to be $H^2$-regular.”
+The lemma allows $\usel=0$.
+
+\item Page 206, Theorem 7.4.12. Change “strong regularity condition” to
+“standard regularity condition.” See Definition 7.1.2 and Lemma 7.4.10.
+
+\item Page 208, Corollary 7.4.13. After the first sentence, insert
+“Assume that problem (7.1.3) satisfies the standard regularity condition.”
+In Remark 7.4.14, retain this hypothesis and the smoothing assumptions
+of the cited convergence results. Both arguments use (A0) from Theorem 7.4.12.
+
+\item Page 213, Section 7.6.2, first sentence. Change “solutions to PDE”
+to “solutions to PDEs.”
+
+\item Page 214, paragraph preceding Listing 7.1. Change “created by a
+third-party software” to “created by third-party software.”
+
+\item Page 216, paragraph following Figure 7.9. Change “Having constructed
+the mesh, the next step is to specify” to “Having constructed the mesh,
+we next specify.”
+
+\item Page 216, paragraph between Figures 7.9 and 7.10. Change “see
+Listing 7.6” to “see Listing 7.7.” The solver is called on page 228, line 78.
+
+\item Page 216, Figure 7.10. Label the horizontal axis by the completed
+V-cycles $k=0,\ldots,10$. With $\vr_L^k=\vfL-\AsL\vusLsk$, the black
+diamonds give the relative residual $R_k=\normL{\vr_L^k}/\normL{\vfL}$.
+Omit the red square at $k=0$, which duplicates $R_0$. The remaining red
+squares give the relative energy error estimate
+\[
+  E_k=\sqrt{\left|\frac{(\vusLsk-\vusL^{k-1})^\top\vr_L^k}
+                         {(\vusLsk)^\top\vfL}\right|},\qquad k\geq 1.
+\]
+The fit uses the last four relative residuals.
+
+\item Pages 218--223, MATLAB listings. In the one-dimensional example,
+$n_L$ counts interior nodes and $L$ indexes the finest of $L+1$ levels.
+The stopping test uses the Euclidean norm of the nodal error. Coarsening
+must leave at least one interior node on level zero. The multigrid code
+in the course materials has been corrected.
+
+\item Page 226, caption of Listing 7.7. Change “for solving Poisson
+equation” to “for solving the Poisson equation.”
+
+\item Pages 226--229, Listing 7.7. In the two-dimensional example,
+$L+1$ refinements
+give $2^{L+1}-1=63$ interior nodes per direction for $L=5$.
+The iFEM V-cycle solver
+reports $\max\{E_k,R_k\}$. With the version tested, the printed driver
+leaves the solver tolerance
+at $10^{-8}$, giving ten cycles and $\gamma_{\rm comp}=0.140397$ as in
+Figure 7.10. The corrected course driver passes the stated tolerance
+$10^{-9}$ to the solver. The additional cycle shifts the fit from cycles
+$7$--$10$ to $8$--$11$, giving $\gamma_{\rm comp}=0.140692$.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{8}{Cell-centered finite difference methods and multigrid}
+
+\item Page 231, Remark 8.1.2. Change “never appear in level-$\ell$ grid”
+to “never appear in the level-$\ell$ grid.”
+
+\item Page 233, equation (8.1.4). The right boundary condition in the last
+line should read
+\[
+  \frac{u_{\ell,\nsel}+u_{\ell,\nsel+1}}{2}=0.
+\]
+
+\item Pages 235--236, stiffness matrix and Definition 8.1.7. The displayed
+matrix applies for $\nsel\geq 2$. For $\nsel=1$, both Dirichlet boundary
+conditions contribute to the same diagonal entry. In (8.1.7) and in the
+splitting on page 238, use
+\[
+  \Asel=\Dsel=\frac{1}{\hsel^2}[4],\qquad
+  \msfU_\ell=\msfL_\ell=[0]\qquad(\nsel=1).
+\]
+
+\item Page 237, Figure 8.4. Change the middle label on the vertical axis
+from $2$ to $2/\hsel^2$. This is the value of (8.1.8) at $k=\nsel/2$.
+
+\item Pages 239 and 241, Sections 8.2.1 and 8.2.3. Qualify the statements
+about nonconstant diagonal entries by $\nsel\geq3$. For $\nsel=2$,
+$\Dsel=3\hsel^{-2}\Isel$, and for $\nsel=1$ the matrix is a scalar.
+In both cases the damped Jacobi error matrix and $\Asel$ share their
+eigenvectors. The quasi-Jacobi update still uses the divisor $2/\hsel^2$.
+
+\item Page 240, caption of Listing 8.1. Change “The full code can is
+provided” to “The full code is provided.”
+
+\item Page 243, Theorem 8.3.3. Change $\muslsl(\omega)$ to
+$\mu_\ell^{(1)}(\omega)$. In (8.3.1) the subscript denotes the level.
+
+\item Page 243, sentence introducing the bound for the high-frequency
+modes. Change “By looking at Figure 8.6 it clearly follows” to
+“Looking at Figure 8.6, we see.”
+
+\item Page 246, Section 8.4, first sentence. Change “a coarse-level” and
+“a fine-level” to “a coarse level” and “a fine level,” respectively.
+
+\item Page 251, Proposition 8.5.5. Change “for each $i\leq i\leq\nselml$”
+to “for each $1\leq i\leq\nselml$.”
+
+\item Page 252, Proposition 8.5.8. Change “There exist a constant” to
+“There exists a constant.”
+
+\item Page 256, proof of Theorem 8.6.7, immediately after (8.6.7).
+Change “in order of appearence” to “in order of appearance.”
+
+\item Pages 259--260, equation (8.7.4). The formulas for $a_1$ and
+$a_{\nsel}$ apply for $\nsel\geq 2$. For $\nsel=1$, use
+\[
+  a_1=2(D_{\ell,1/2}+D_{\ell,3/2}),\qquad
+  \Asel=\frac{1}{\hsel^2}[a_1].
+\]
+Both ghost values are equal to $-u_{\ell,1}$.
+
+\item Page 263, first sentence below Figure 8.9. Change “a two dimensional
+grid” to “a two-dimensional grid.”
+
+\item Page 263, equation (8.8.2). The second and fourth equations should
+read, respectively,
+\[
+  \frac{u_{\ell,\msel,j}+u_{\ell,\msel+1,j}}{2}=0,\quad 1\leq j\leq\msel,
+  \qquad
+  \frac{u_{\ell,i,\msel}+u_{\ell,i,\msel+1}}{2}=0,\quad 1\leq i\leq\msel.
+\]
+There are $\msel$ cells in each direction and $\nsel=\msel^2$ cells in all.
+
+\item Pages 266--267, corner stencil and equation (8.8.8). For $\msel=1$,
+the single cell has four ghost neighbors. The Dirichlet stencil reduces
+to a single entry and $\Asel=\hsel^{-2}[8]$.
+
+\item Page 268, first sentence after (8.8.9). Replace the comma in the
+dimensions of the restriction matrix by $\times$, so that
+$\Rselml\in\Renlmlnl$.
+
+\item Page 268, Proposition 8.8.4. The first identity should read
+$\Rselml\Pselml=\msfI_{\nselml}$, as in Proposition 8.4.3. The identity
+has order $\nselml=m_{\ell-1}^2$. On page 267, $\Isel$ denotes a block
+of order $\msel$.
+
+\item Page 270, last sentence before Section 8.8.2. Change “the number
+of levels $L$” to “the number of levels $L+1$.” The coarsest grid has
+index $0$.
+
+\item Page 271, equation (8.8.12). In the formula for $D_{\ell-1,I,J+1/2}$,
+the index ranges should be
+\[
+  1\leq I\leq m_{\ell-1},\qquad 0\leq J\leq m_{\ell-1}.
+\]
+The printed ranges give $2I-1=-1$ when $I=0$ and omit the bottom edge
+$J=0$. See Listing 8.20, lines 12--13.
+
+\newpage
+\item Page 276, paragraph following the damped quasi-Jacobi update.
+Change “For the one hand, in the formula” to “In the formula.”
+
+\item Pages 276--277, forward and backward damped quasi-Gauss--Seidel
+smoothers. In both displays for $\alpha_{F,i,j}$ and both displays for
+$\alpha_{B,i,j}$, replace the superscript $\sigma+1$ by $\sigma$ whenever
+the neighbor is a ghost point. Use the old left and bottom ghost values in a forward sweep and
+the old right and top ghost values in a backward sweep.
+See Listing 8.23, lines 19 and 37.
+
+\item Pages 277--278, paragraphs preceding $F(i,j)<F(i',j')$ and
+$B(i,j)<B(i',j')$. In both paragraphs, change “as soon an updated value”
+to “as soon as an updated value.” On page 278, change “it is used in the
+calculations of all future values” to “it is available for the calculation
+of subsequent values.” Only neighboring stencils use the value directly.
+
+\item Page 279, Section 8.9.1, sentence following the definition of $\vfL$.
+The sentence should read “In Listing 8.2, the initial approximation
+$\vusLso$ is set to zero.” See line 74 on page 287.
+
+\item Page 280, Figure 8.16. The contraction factor in the plot should
+read $\gamma_{\rm comp}=4.56853\times 10^{-3}$. The exponent marker is
+missing.
+
+\item Pages 280--281, discussion and caption of Table 8.1. Change
+“between five (5) and eleven (11)” to “between six (6) and eleven (11).”
+The first row has $n_L=64$ and $L=6$. For $D=1$ and $C=0$, the
+Richardson update in Listing 8.10 is algebraically equivalent to damped
+quasi-Jacobi in Listing 8.9. The Richardson form reproduces the tabulated
+factors. Roundoff in the final errors can affect the last digits of the fit.
+
+\item Page 280, last paragraph. Change “with $L=9$ levels” to “with
+finest level $L=9$.” There are $L+1$ levels, numbered from $0$ to $L$.
+
+\item Page 281, Section 8.9.2, immediately after the formula for the
+normal derivative. Change “denotes outward-pointing unit normal vector”
+to “denotes the outward-pointing unit normal vector.”
+
+\item Page 282, Figure 8.17. The legend should read “Damped quasi-Jacobi”
+and “Damped quasi-Gauss--Seidel.” In the caption, change “$L=9$ grid
+levels” to “finest level $L=9$.”
+
+\item Page 282, first paragraph below Figure 8.17. Change “cell-centered
+finite method” to “cell-centered finite difference method” and “For a
+given total number of levels $L$” to “For a given finest level $L$.”
+
+\item Page 282, last paragraph. The first sentence should read “In
+Listing 8.15, the initial approximation $\vusL^0$ is set to zero.”
+See line 80 on page 299.
+
+% Keep the corrected plot with its explanation.
+\newpage
+\item Page 283, Figure 8.18 and accompanying text. Replace the plot
+with the one below. The printed curves are reproduced by evaluating $D$
+at the last cell center for every face, giving the constant
+$1-\tfrac14\sin(2\pi/1024)$. Listing 8.15 correctly evaluates
+$D(x,y)=1+\tfrac12\sin(2\pi x)\cos(2\pi y)$ at the faces. With $C=2$
+and $m_L=1024$ cells per direction, the
+variable-coefficient problem takes 16 V-cycles. The fit over cycles
+$13$--$16$ gives $\gamma_{\rm comp}=2.52726\times10^{-1}$.
+In the text below the figure, change $2.51\times10^{-1}$
+to $2.53\times10^{-1}$.
+\par\nobreak\smallskip\nobreak
+\noindent\includegraphics[width=\linewidth]{../Codes/MatlabCode/Figure-8-18-corrected.pdf}
+\par
+
+\item Page 283, immediately after the display giving the grid size.
+Change “the number of multigrid levels is $L=10$” to “the finest
+multigrid level is $L=10$.”
+
+\item Page 284, Problem 8.14. The clause following the definition of
+$f_{\ell,i}$ should read “where $C_\ell^\circ=\{x_{\ell,i}\}_{i=1}^{\nsel}$
+is the set of interior cell-centered points for level $\ell$.”
+In Definition 8.1.1, $C_\ell$ includes the two ghost points.
+
+\item Pages 285--310, MATLAB listings. In the one-dimensional example
+(Listing 8.2), evaluate the optional variable diffusivity at each edge
+instead of using the last cell center. This leaves the example with
+$D=1$ unchanged. In both dimensions the stopping test uses the scaled
+norm of the true error. In Listing 8.15 each grid dimension must be
+divisible by $2^L$. The cell-centered codes in the course materials
+have been corrected.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{9}{Multigrid as a multiplicative process}
+
+\item Page 311, Remark 9.1.2, last sentence. Change “compatible for
+multiplication in any order that we choose” to “compatible for
+multiplication in the displayed order, with any parenthesization.”
+Since $\msfP_k\in\R^{n_{k+1}\times n_k}$, the product
+$\msfP_{j+1}\msfP_j$ is defined, whereas the reversed product generally
+is not.
+
+\item Page 314, first sentence following Definition 9.1.10. Change
+“The name and notation for T-matrices suggests” to “The name and
+notation for T-matrices suggest.”
+
+\item Page 323, Theorem 9.3.5 and Corollary 9.3.6, and page 324,
+Problems 9.5 and 9.6. The norm bounds on $\Fsel$ and $\Dsel$ and the
+unconditional convergence claim in Theorem 9.3.5 need a smoothing
+hypothesis. One sufficient condition is
+$\normAsel{\Eselspre}<1$ on every positive level, as ensured by
+Theorem 9.3.4 for Richardson's smoother. Keep the conditional
+convergence statement in Corollary 9.3.6.
+
+To see the issue, set $m=1$ and $\msfS_j=3\msfA_j^{-1}$, so
+$\msfK_j=-2\msfI_j$. Take $\vv=\Pl\vw$ with $\vw\ne\vo$ on level 1
+and $\vw$ energy-orthogonal to the range of $\Po$. On this component
+the coarse correction on level 1 vanishes. Applying (6.1.1) twice gives
+\[
+ \msfE_2^{\rm pre}\vv=4\vv,\qquad
+ \msfE_2^{W,{\rm pre}}\vv=-8\vv,\qquad
+ \msfE_2^W\vv=64\vv.
+\]
+The two proposed bounds would imply $8\leq4$ and $64\leq16$, respectively.
+
+For the sufficient condition, decompose each level into the energy-orthogonal
+complement of the coarse space and the coarse space. Write
+$\msfV_j=\msfE_j^{\rm pre}$ and $\msfU_j=\msfE_j^{W,{\rm pre}}$.
+Start with $\msfF_1=\msfD_1=\Il$. In this decomposition, (6.1.1)
+gives the factorizations on level $j+1$ with
+\[
+ \msfF_{j+1}=\diag(\msfI,\msfU_j\msfF_j),\qquad
+ \msfD_{j+1}=\diag(\msfI,\msfD_j\msfV_j\msfV_j^*\msfD_j).
+\]
+Prolongation is an energy isometry by (G0). The two norm bounds
+therefore follow by induction, using $\msfU_j=\msfF_j\msfV_j$.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{10}{Additive preconditioners based on subspace decompositions}
+
+\item Page 325, first paragraph, second sentence. Change “an alternative
+to these methods, which belong to the class of additive methods” to
+“additive methods as an alternative to these multiplicative methods.”
+
+\item Page 325, first paragraph. Change “the terms that comprise (1.5.1) is
+computed and accumulated” to “the terms that comprise (1.5.1) are computed
+and accumulated.”
+
+\item Page 331, proof of Theorem 10.1.11, first sentence. For the inner product
+$\innerCselsml{\cdot,\cdot}$, replace
+$\R^{m_\ell\times m_\ell}$ at the end of the sentence by $\R^{m_\ell}$.
+
+\item Page 333, proof of Theorem 10.1.12. Above the first equality in
+the formula for $\lambda_{\max}(\msfC\msfA)$, change (7.3.7) to (7.3.8).
+Use the maximum of the Rayleigh quotient in the
+$\innerCml{\cdot,\cdot}$ inner product.
+
+\item Page 333, Definition 10.2.1. In “$W_0:=V_0$ for $l=0$,” change
+$l=0$ to $\ell=0$.
+
+\item Page 336, proof of Lemma 10.2.6. After “there are unique coefficients,”
+replace $\{c_{\ell,k}\}_{\ell=0,k=1}^{L,m_\ell}\in\R$ by
+$c_{j,k}\in\R$, $0\leq j\leq\ell$, $1\leq k\leq m_j$.
+
+\item Pages 340 and 345, Theorem 10.3.10 and Lemma 10.3.17. In
+(10.3.5) and (10.3.14), use the local diameter $h_K=\diam K$
+for the element scaling. With $h_\ell$ the largest element diameter,
+the constants in these bounds also depend on the quasiuniformity
+constant. Shape regularity alone does not bound $h_\ell/h_K$.
+
+\item Page 340, proof of Theorem 10.3.12. Change “$v_\ell$ does not belong
+to $H^2(\Omega)$” to “$v_\ell$ need not belong to $H^2(\Omega)$.”
+
+\item Page 341, first paragraph. Change “This, weak, dependence” to
+“This weak dependence.”
+
+\item Page 342, proof of Lemma 10.3.15, first display. For $\ell=0$, use
+Poincaré’s inequality on $V_0$ with $h_0$ fixed in place of (10.3.7).
+For $\ell=L$, the estimate follows directly from (10.3.7) if $L>0$,
+since $\mathcal I_L u_L=u_L$. If $L=0$, use Poincaré’s inequality.
+The estimate (10.3.8) applies only to distinct levels.
+
+\item Page 343, (10.3.12). Replace the reference to (7.4.4) by (10.3.7)
+for $\ell\geq1$. For $\ell=0$, use Poincaré’s inequality with $h_0$ fixed.
+
+\item Page 343, first sentence following (10.3.13). The correspondence should
+read $u_L\in V_L\overset{\mathcal B_L}{\longleftrightarrow}\vu_L\in\R^{n_L}$.
+Likewise, on page 353, third display, change $\Bisel$ above the arrow to
+$\mathcal B_L$.
+
+\item Page 345, Lemma 10.3.17. In the hypothesis of (10.3.14), replace
+$v_\ell,w_\ell\in S_\ell$ by $v_\ell\in S_\ell$ and $w_\ell\in S_k$,
+$\ell\leq k\leq L$. The proof uses only the trace of $w_\ell$ on
+$\partial K$, and Lemma 10.3.18 uses $v_k$ as the second argument.
+
+\item Page 345, proof of Lemma 10.3.17, first sentence. Change “Young's
+inequality” to “Hölder's inequality.”
+
+\item Page 345, proof of Lemma 10.3.18, last paragraph. Change “its boundary
+is the union of boundaries of some $K'\in\mathcal T_k$” to “its boundary
+is the union of those faces of elements $K'\in\mathcal T_k$ that lie on
+$\partial K$.”
+
+\item Page 346, proof of Lemma 10.3.18. The bound on the number of nodes
+should read
+\[
+  \#\bigl(\partial K\cap\{\vN_{k,j}\}_{j=1}^{n_k}\bigr)
+  \leq C\left(\frac{h_\ell}{h_k}\right)^{d-1}.
+\]
+For $k=\ell$, an interior simplex has $d+1$ vertices.
+
+\item Page 346, display following “Thus.” Replace $\mathrm I$ on the left
+by $\int_\Omega\nabla v_\ell\cdot\nabla v_k\dd\vx$. On page 345,
+$\mathrm I$ denotes the integral over a single element.
+
+\item Page 346, proof of Lemma 10.3.19. Apply (10.3.7) for $k\geq1$.
+For $k=\ell=0$, (10.3.16) follows directly from the Cauchy--Schwarz
+inequality.
+
+\item Page 347, Lemma 10.3.21. Replace “Let $d\in\N$” by “Let $d=2$,”
+as on page 339. The proof uses the two-dimensional norm equivalence
+(10.3.13). For $d=1$, take a single new hat function on a uniform
+finest mesh. In (10.1.4) its energy is $2/h_L$, and its unique
+hierarchical decomposition gives denominator $1$ by (10.3.2).
+Thus the largest eigenvalue need not be bounded independently of $L$.
+
+\item Pages 348, 354, and 359, Theorem 10.3.22, Remark 10.3.23,
+Theorem 10.4.9, and the discussion of Figure 10.5. Write
+$\kappa_{\AsL}$ in place of $\kappa$ for the eigenvalue ratios of
+$\msfC_{\rm H}\AsL$ and $\msfC_{\rm BPX}\AsL$.
+Both products are self-adjoint in the $\AsL$-inner product.
+See Definition 1.1.14 and Proposition 1.1.15.
+
+\item Page 348, proof of Theorem 10.3.22. Change “Lemmas 10.3.16 and
+10.3.19” to “Lemmas 10.3.16 and 10.3.21.”
+
+\item Page 354, Theorem 10.4.9. For the proof given, add the hypothesis
+“Assume that the standard regularity condition of Definition 7.1.2 holds,”
+as in Lemma 10.4.8.
+
+\item Page 356, (10.5.2). Change $\Psel$ to $\Pselml$. The recursion is
+\[
+  \vz_\ell:=\vp_\ell+\Pselml\vz_{\ell-1}\in\R^{\nsel}.
+\]
+
+\item Page 356, last two displays. If an endpoint of the bisected edge is
+on $\partial\Omega$, use the nodal function in $S_{\ell-1}$ at that
+endpoint and zero for its coefficient. The vector $\vv_{\ell-1}$ has
+entries only for interior vertices.
+
+\item Page 357, multilevel decomposition, third row. Change
+$\vr_{L-2}=\msfR_{L-3,L}\vr_L$ to $\vr_{L-3}=\msfR_{L-3,L}\vr_L$.
+
+\item Page 358, display defining the stiffness matrix. Change $|i-j|\leq1$
+to $|i-j|=1$ for the entries $[\Asel]_{i,j}=-1/h_\ell$. The entries
+with $|i-j|>1$ are zero.
+
+\item Page 358, Figure 10.5, caption. Change “$L=9$ levels” to
+“$L=9$, giving ten levels.” The levels are numbered $0,\ldots,L$.
+
+\item Pages 361--365, MATLAB listings. The initial error belongs to step
+zero. BPX-preconditioned CG takes 28 updates in Figure 10.5. The fit uses
+the Euclidean errors after updates $25$--$28$. The corrected course code
+uses the revised PCG routine from Chapter~2.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{11}{Convex optimization}
+
+\item Page 369, Example 11.1.9, second display. The derivative should read
+\[
+  f_N'(x)=2\pi N\cos(2\pi Nx).
+\]
+
+\item Page 370, Example 11.1.15. After “not convergent in norm,” change
+“If this were the case” to “If the sequence converged in norm.”
+
+\item Page 371, Example 11.1.15, first display. The partition should read
+\[
+  -\pi\leq c_0<c_1<\cdots<c_m\leq\pi.
+\]
+
+\item Page 372, Definition 11.1.16, last display. For an arbitrary subset
+$K$ of a Hilbert space, the weak closure should be defined by
+\[
+  \operatorname{clo}_w(K)
+  =\bigcap\{F\subseteq\calV\mid K\subseteq F,\ F\text{ is weakly closed}\}.
+\]
+The formula $\operatorname{clo}_w(K)=K\cup L_w$ holds for bounded $K$.
+Use “weakly closed” in the sequential sense of Definition 11.1.14
+here and in Proposition 11.1.23. For an orthonormal family
+$\{e_n,f_{n,m}\mid n,m\geq1\}$, take $K=\{e_n+n f_{n,m}\mid n,m\geq1\}$.
+For fixed $n$, the weak limit as $m\to\infty$ is $e_n$, and
+$e_n\rightharpoonup0$. No sequence in $K$ converges weakly to zero,
+since boundedness would force $n$ to stay bounded. Thus $K\cup L_w$
+need not itself be weakly closed.
+
+\item Page 372, Definition 11.1.18. In both places, change “every sequence
+$\{u_n\}_{n=1}^\infty$” to “every sequence $\{u_n\}_{n=1}^\infty\subseteq K$.”
+
+\item Page 374, Definition 11.1.26, last sentence. Insert “is” after $F$
+in “we say that $F$ is continuously Fréchet differentiable on $K$.”
+
+\item Page 376, Corollary 11.1.33. In the hypothesis, change
+$c\normM{w}{\calV}^2$ to $\mu\normM{w}{\calV}^2$.
+
+\item Page 376, Example 11.1.34. Change “the Hessian matrix of $E$ a point”
+to “the Hessian matrix of $E$ at a point.”
+
+\item Page 377, Proposition 11.2.2, part 4. The last sentence should read
+“If $K\subset\mathcal X$ is convex, then $T(K)\subset\mathcal Y$ is convex.”
+The converse holds for injective $T$ and fails in general, as the zero map
+shows. Use the corrected assertion in Problem 11.7 on page 391.
+
+\item Page 378, paragraph following Lemma 11.2.3. Change “the case we are
+interested here” to “the case we are interested in here.”
+
+\item Page 378, Example 11.2.5, last part. To obtain a real-valued support
+function as required by Definition 11.2.4, assume that $K\subset\R^n$
+is nonempty and bounded.
+
+\item Page 379, Proposition 11.2.6, part 3. Change “Let $\alpha\in\mathcal A$
+be an index set” to “Let $\mathcal A$ be a nonempty index set.” For $E$
+to be real valued, assume that $\sup_{\alpha\in\mathcal A}E_\alpha(v)<\infty$
+for every $v\in\calV$.
+
+\item Page 380, proof of Theorem 11.2.9. The hypotheses of Propositions
+11.1.28 and 11.2.6, part 5, include continuity of the derivative. To prove
+(11.2.2) under the hypotheses of Definition 11.2.7, set $d=w-v$ and
+\[
+  g(t)=E(v+td)-t\langle\Diff E(v),d\rangle
+       -\frac{\mu t^2}{2}\normM{d}{\calV}^2.
+\]
+By (11.2.1), $g'(t)\geq0$ for $0<t<1$, so $g(1)\geq g(0)$ gives (11.2.2).
+For strict convexity, apply (11.2.2) with base point $(1-t)v+tw$ and
+endpoints $v$ and $w$. Multiply by $1-t$ and $t$, respectively, and add.
+
+\item Page 382, Theorem 11.3.1. Change “bounded and weakly closed” to
+“nonempty, bounded, and weakly closed.”
+
+\item Page 382, proof of Theorem 11.3.1. Change “infinimizing” to
+“infimizing” in all four places.
+
+\item Page 382, proof of Theorem 11.3.1, bounds on $y_n$. Change
+$\alpha<y_n<\alpha+1/n$ to $\alpha\leq y_n<\alpha+1/n$. Equality on the
+left is necessary for a constant functional.
+
+\item Page 385, proof of Lemma 11.3.5. Change “Proposition 11.2.9” to
+“Theorem 11.2.9.”
+
+\item Page 386, Lemma 11.3.8. Change “let $\mathcal W\subseteq\calV$ be
+a subspace” to “let $\mathcal W\subseteq\calV$ be a closed subspace.”
+Otherwise $E(v)=\normM{v-a}{\calV}^2$ with
+$a\in\overline{\mathcal W}\setminus\mathcal W$, $\xi=0$ and $\alpha=E(0)$
+gives a section whose infimum is not attained.
+
+\item Page 387, Lemma 11.3.8, second display. Change $J(w)-J(\eta)$ to
+$J_\xi(w)-J_\xi(\eta)$.
+
+\item Page 387, last paragraph. Change “convergence of such approach”
+to “convergence of such an approach.”
+
+\item Page 388, first paragraph. Change “that is, such that only use first
+derivatives” to “that is, methods that use only first derivatives.”
+
+\item Pages 388--389, Theorem 11.4.2 and its proof. Choose the Lipschitz
+constant $L=L_{\mathcal B}\geq\mu$ even if $\mathcal B$ is a singleton.
+Change $\rho\in(0,1)$ to $\rho\in[0,1)$ and $0<\phi(\tau)<1$ to
+$0\leq\phi(\tau)<1$. Both $\rho$ and $\phi(\tau)$ vanish if $L=\mu$
+and $\tau=1/\mu$.
+
+\item Page 390, Corollary 11.4.3. Change “the optimal rate of convergence
+is obtained for” to “the upper bound on the contraction factor in
+Theorem 11.4.2 is minimized for.” For a quadratic with Hessian
+$\diag(1,2)$, the worst-case norm contraction factor for $\tau=\mu/L^2=1/4$ is $3/4$.
+For $\tau=2/5$ it is $3/5$.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{12}{Axiomatic methods of subspace corrections}
+
+\item Page 392, Definition 12.1.3(i). Change “are a norm-closed subspaces”
+to “are norm-closed subspaces.”
+
+\item Page 393, Assumption 12.1.5. For the applications on pages 400--401
+and 415, (NS2a) should read
+\[
+  u_i,w_i\in\calV_i,\qquad v_i\in\calV,\qquad 1\leq i\leq N.
+\]
+The base points in (NS2b) are full iterates.
+
+\item Page 394, Remark 12.1.7, last paragraph. Replace the claim about
+dimension independence by “Uniform spectral equivalence alone does not
+give a dimension-independent $C_S$.” For example, take $\calV=\R^N$,
+$\calV_i=\operatorname{span}\{e_1,e_i\}$ for the standard basis vectors
+$e_i$, and $E(v)=\norm{v}^2/2$. Set $u_0=e_1$, $v_i=0$ and $u_i=w_i=e_1$.
+Then $M_j$ is the inner product itself, but (NS2c) gives
+$C_S\geq(N-1)/2$.
+
+\item Page 395, Remark 12.2.2, following (12.2.3). Replace “the Ritz
+approximation of $u$ over $\calV_i$” by “the minimizer of $E$ over
+$v_{i-1}^k+\calV_i$.” In the quadratic case this is the Ritz approximation
+in the affine space $v_{i-1}^k+\calV_i$.
+
+\item Page 396, proof of Lemma 12.2.4. For $k\geq K$, change
+$\gamma\leq d_k<d_K$ to $\gamma\leq d_k\leq d_K$.
+
+\item Page 397, proof of Corollary 12.2.5, last paragraph. Change “using
+(11.3.3)” to “using (11.2.2) at the minimizer $u$.” Only (E0) is assumed.
+
+\item Page 398, proof of Theorem 12.2.6. In place of the first appeal to
+Lemma 11.3.8, observe that translation and restriction to $\calV_i$
+preserve (E0). In place of the second, apply (11.2.2) with $v=v_i^k$
+and $w=v_{i-1}^k$ and use (12.2.3). This gives (12.2.8) without (E1).
+
+\item Page 398, proof of Theorem 12.2.6, just before (12.2.8). Delete the
+comma in “in $\calV_i'$, holds.”
+
+\item Page 399, first display. In the telescoping sum, change
+$E(v_{i-1})-E(v_i)$ to $E(v_{i-1}^k)-E(v_i^k)$.
+
+\item Page 399, Remark 12.2.7. For (12.2.8) to follow by the same argument,
+assume that the sections $J_i^k$ are strongly convex with a common
+constant $\mu>0$. This means strong convexity of $E$ on each affine space
+$v_{i-1}^k+\calV_i$. Convexity alone permits a constant section with
+nonzero minimizing corrections. The last sentence should read
+“Example 12.2.8 illustrates separate convexity only.”
+
+\item Page 399, Example 12.2.8. Change “any subspace of $\R^2$” to
+“any one-dimensional subspace of $\R^2$.” In the next paragraph,
+change “$J(r,\theta)=ar^2$ on $L$ for some $a\in[0,1]$” to
+“$E(r,\theta)=ar^2$ on $L$ with $a=\sin(2c)\in[-1,1]$.” The section
+is convex for $c\in[0,\pi/2]$.
+
+\item Page 399, proof of Theorem 12.2.9. Change “Due to Lemma 11.3.7”
+to “By the proof of Lemma 11.3.7, using (11.2.2).” The argument uses
+only the lower bound, which follows from (E0).
+
+\item Page 401, proof of Theorem 12.2.9, first display. Change the
+equality sign under (NS2) to $\leq$.
+
+\item Page 402, Remark 12.2.11. The remark should read “Assumption (E1)
+is not required for this convergence result. Corollary 12.2.10
+uses only (E0), (NS1), and (NS2). When (E1) holds, the Lipschitz
+constant of $\Diff E$ on the initial sublevel set can be used to
+estimate $C_S$, as in Remark 12.1.7.”
+For example, with the coordinate subspaces of $\R^2$,
+\[
+ E(x,y)=\tfrac12(x^2+y^2)+|x|^{3/2}
+\]
+is strongly convex and satisfies (NS2) because the mixed terms
+vanish. Its derivative is not locally Lipschitz at the origin.
+
+\item Page 402, Section 12.3. Just before $\Diff E(u_h)=\mathcal L_hu_h-f_h$,
+change “a linear operator” to “an affine operator.” Its linear part is
+$\mathcal L_h$.
+
+\item Page 403, last display. The residual equation should read
+$\mathcal L_he_h=r_h:=f_h-\mathcal L_hw_h$.
+
+\item Page 404, following the FAS pseudocode. Change “precisely when
+$\mathcal N_h$ and $\mathcal N_H$ are linear” to “when $\mathcal N_h$
+and $\mathcal N_H$ are linear and the same smoothers are used.” For example,
+if $\mathcal N_H(v)=\mathcal L_Hv+b_H$, the constant $b_H$ cancels in
+steps 3 and 4.
+
+\item Pages 405--406, Definition 12.4.1, and page 418, Definition 12.5.1.
+Assume that the subspace residual problems (12.4.1) and (12.5.1) are
+solvable at each step. A sufficient condition is that each Fréchet differentiable
+$E_i$ be strongly convex as in (E2b). Differentiability alone permits
+$E_i\equiv0$ even when $\tau_i^k\neq0$.
+
+\item Page 406, (12.4.1). The subscript on the left-hand duality pairing
+should be $\calV_i',\calV_i$.
+
+\item Page 406, Definition 12.4.1, and page 418, Definition 12.5.1. After
+computing $s_i^k$, insert “If $s_i^k=0$, take the correction to be zero,
+set $v_i^k=v_{i-1}^k$, and continue to the next subspace.” Apply the line
+search or (12.5.2) only for $s_i^k\neq0$. This qualification also applies
+to strict descent and the step size bounds on pages 410--414 and 418--421.
+On page 415, omit zero directions in the estimate of $\mathrm I_2$
+involving $1/\alpha_i^k$. Their contributions vanish by (12.4.5).
+
+\item Page 408, (12.4.4). In the definition of $\chi$, take
+$L=L_{\mathcal B}>0$ to be a Lipschitz constant of $\Diff E$ on
+$\mathcal B$ in (12.4.3). Use the same choice in (12.5.2).
+
+\item Page 408, Assumption 12.4.5, first sentence. Insert “be” after the
+collection of subspaces, so that the clause reads “let
+$\{\calV_i\}_{i=1}^N$ be a subspace decomposition.”
+
+\item Page 408, Assumption 12.4.5. In (E2b), change “a constant $\mu_i$”
+to “a constant $\mu_i>0$.” In (E2c), change “the local constant of $E_i$”
+to “the Lipschitz constant of $\Diff E_i$.”
+
+\item Page 413, proof of Lemma 12.4.13. Change $E(u_0)$ to $E(u^0)$
+both in the estimate and in the formula for $\chi$.
+
+\item Page 416, Remark 12.4.18, (12.4.8). Change $Q_iv_{i-1}$ to
+$Q_iv_{i-1}^k$ in the second line.
+
+\item Page 417, Remark 12.4.18, last paragraph. For the linear local
+problem, refer to Section 13.3, equations (13.3.13) and (13.3.14),
+and to Section 13.4 for the numerical experiments.
+
+\item Page 417, Remark 12.4.20. Change “thus resulting in slower convergence”
+to “thus giving a weaker bound on the convergence rate.” For one-dimensional
+subspaces, an exact line search along a nonzero direction performs the same
+minimization as SSO.
+
+\item Page 418, paragraph before (12.5.3). For the assertion
+$f_{i,k}'(0)<0$, assume (E2b) and $s_i^k\neq0$, as in the descent
+argument of Lemma 12.4.8.
+
+\item Page 419, Figure 12.4, caption. Change “always to the left of
+$\alpha_i^k$” to “at or to the left of $\alpha_i^k$.” Lemma 12.5.2
+allows equality.
+
+\item Page 420, paragraph before Theorem 12.5.4. Change “optimal linear
+search” to “optimal line search” and “the orthogonality conditions with
+respect to the corrections do not hold” to “the orthogonality conditions
+with respect to the corrections need not hold.”
+
+\item Page 422, Remark 12.5.7. Change “choice of the step size $\alpha_i^k$”
+to “choice of the step size $\alpha_i^{q,k}$.” For $s_i^k\ne0$, one
+may replace the denominator in (12.5.2) by a Lipschitz constant
+$D_{i,k}$ of $f_{i,k}'$ on $[0,\alpha_i^k]$ satisfying
+\[
+ \mu\normM{s_i^k}{\calV}^2\leq D_{i,k}\leq L\normM{s_i^k}{\calV}^2.
+\]
+Lemma 12.4.10 gives the lower inequality. The upper inequality preserves
+the lower step size bound in Lemma 12.5.2. For this variant the quadratic
+bound gives a decrease of at least $D_{i,k}(\alpha_i^{q,k})^2/2$.
+Use $C_L=\mu/2$ in Theorem 12.5.4 and
+$\rho=C_U/(C_U+\mu/2)$ in Corollary 12.5.6, with $C_U$ as in Theorem 12.5.5.
+
+\end{chaptercorrections}
+
+\begin{chaptercorrections}{13}{FASD applied to nonlinear finite element problems}
+
+\item Page 425, proof of Theorem 13.1.1, before the last display. Change
+“Gathering all the observations provided above it immediately follows”
+to “From the observations above it immediately follows.”
+
+\item Page 426, proof of Proposition 13.1.2. Replace “Let $u_0=0$, so
+that $E(u_0)=0$, and set” by “Let $u_0\in H_0^1(\Omega)$ be arbitrary and
+set” before the definition of $\mathcal B$. Add $E(u_0)$ to all three
+right-hand sides before (13.1.5).
+By Sobolev and Poincaré, (13.1.2) is bounded above on every bounded
+set. By coercivity we can choose $E(u_0)$ above this bound, as needed
+in Definition 11.2.10.
+
+\item Page 426, just after (13.1.5). Fix the test function before applying
+the scalar mean value theorem to the integral in Proposition 11.1.32.
+For every $\xi\in H_0^1(\Omega)$ there exists
+$t_0=t_0(v,w,\xi)\in[0,1]$ such that, with $z=t_0v+(1-t_0)w$,
+\[
+  \langle\Diff E(w)-\Diff E(v),\xi\rangle
+  =\langle\Diff^2E(z)(w-v),\xi\rangle.
+\]
+
+\item Page 427, strong convexity estimate in Proposition 13.1.2.
+Replace $\Ltinner{|z|^{p-2}(w-v),w-v}$ by
+$\int_\Omega |z|^{p-2}(w-v)^2\dd\vx$. For $d=3$ and $p=6$, the first
+factor $|z|^{p-2}(w-v)$ need not belong to $L^2(\Omega)$.
+
+\item Page 428, proof of Lemma 13.2.2. The second sentence should read
+“We use an $L^2$- and $H^1$-stable projection with suitable
+approximation properties.”
+
+\item Pages 430--431, Theorem 13.2.4 (Strengthened Cauchy--Schwarz).
+In (13.2.1), order the fine nodal spaces first and the coarse space last,
+as in (13.3.10). Thus, with $N=n_h+1$, take
+\[
+  \calV_i=\operatorname{span}\{\psi_{h,i}\},\quad 1\leq i\leq n_h,
+  \qquad \calV_N=\VH.
+\]
+This reordering leaves the stability estimate in Theorem 13.2.3 unchanged.
+
+\begin{proof}
+Let $\mathcal B$ be a bounded energy sublevel set. Assume (NS2a), as
+corrected on page 393, and (NS2b). Write
+$\norm{\cdot}=\normM{\cdot}{\calV}$ and set
+\[
+  \delta_j=\Diff E(v_{j-1}+u_j)-\Diff E(v_{j-1}),\qquad 2\leq j\leq N.
+\]
+By Proposition 13.1.2, $\normM{\delta_j}{\calV'}\leq L_{\mathcal B}\norm{u_j}$.
+Separate the coarse correction from the fine corrections to obtain
+\[
+  \sum_{1\leq i<j\leq N}\langle\delta_j,w_i\rangle
+  =\sum_{1\leq i<j\leq n_h}\langle\delta_j,w_i\rangle
+   +\left\langle\delta_N,\sum_{i=1}^{n_h}w_i\right\rangle.
+\]
+By (13.1.3), a fine-grid pair contributes only if the two nodal patches
+share an element. Let $\mathcal P$ denote these pairs with $i<j$. By mesh
+regularity, each index occurs at most $C_{\mathcal T}$ times in either
+position, independently of $h$. Hence
+\[
+  \begin{aligned}
+  \left|\sum_{(i,j)\in\mathcal P}\langle\delta_j,w_i\rangle\right|
+  &\leq L_{\mathcal B}
+    \left(\sum_{(i,j)\in\mathcal P}\norm{u_j}^2\right)^{1/2}
+    \left(\sum_{(i,j)\in\mathcal P}\norm{w_i}^2\right)^{1/2}\\
+  &\leq L_{\mathcal B}C_{\mathcal T}
+    \left(\sum_{j=1}^{n_h}\norm{u_j}^2\right)^{1/2}
+    \left(\sum_{i=1}^{n_h}\norm{w_i}^2\right)^{1/2}.
+  \end{aligned}
+\]
+For the coarse correction, at most $d+1$ fine hat functions contribute on
+each simplex. Applying Cauchy--Schwarz to their gradients element by
+element gives
+\[
+  \norm{\sum_{i=1}^{n_h}w_i}^2
+  \leq (d+1)\sum_{i=1}^{n_h}\norm{w_i}^2.
+\]
+Consequently,
+\[
+  \left|\left\langle\delta_N,\sum_{i=1}^{n_h}w_i\right\rangle\right|
+  \leq L_{\mathcal B}\sqrt{d+1}\,\norm{u_N}
+  \left(\sum_{i=1}^{n_h}\norm{w_i}^2\right)^{1/2}.
+\]
+Combining the two estimates and applying Cauchy--Schwarz once more yields
+(NS2c) with
+\[
+  C_S=L_{\mathcal B}\sqrt{C_{\mathcal T}^{\,2}+d+1}.
+\]
+This constant is independent of $h$ on a common bounded energy sublevel set.
+\end{proof}
+
+\item Page 432, paragraph following (13.3.3). Change “$n_1$ equally sized
+intervals” to “$n_1+1$ equally sized intervals.” In (13.3.4), change
+$1\leq i\leq n_1$ to $1\leq i\leq n_1+1$.
+
+\item Page 433, definition of $I_{1,i}^L$. Change $\psi_{1,i}u_i$ to
+$\psi_{1,i}u_{1,i}$.
+
+\item Page 434, first four displays. Use $z=(x-x_{1,i-1})/h_1$ on
+the left element and $z=(x-x_{1,i})/h_1$ on the right.
+\[
+  \begin{aligned}
+  I_{1,i}^L
+    &=h_1\int_0^1\bigl(u_{1,i-1}(1-z)+u_{1,i}z\bigr)^3z\dd z
+    =h_1\left(\frac{u_{1,i}^3}{5}+\frac{3u_{1,i}^2u_{1,i-1}}{20}
+          +\frac{u_{1,i}u_{1,i-1}^2}{10}+\frac{u_{1,i-1}^3}{20}\right),\\
+  I_{1,i}^R
+    &=h_1\int_0^1\bigl(u_{1,i}(1-z)+u_{1,i+1}z\bigr)^3(1-z)\dd z
+    =h_1\left(\frac{u_{1,i}^3}{5}+\frac{3u_{1,i}^2u_{1,i+1}}{20}
+          +\frac{u_{1,i}u_{1,i+1}^2}{10}+\frac{u_{1,i+1}^3}{20}\right).
+  \end{aligned}
+\]
+
+\item Page 434, (13.3.7) and (13.3.8). The arguments of $g$ should be
+$u_{1,i},u_{1,i-1},u_{1,i+1}$. Denoting these arguments by $x,y,z$,
+respectively, we have
+\[
+  g(x,y,z)=\frac25x^3+\frac3{20}x^2(y+z)
+           +\frac1{10}x(y^2+z^2)+\frac1{20}(y^3+z^3).
+\]
+Use this expression in (13.3.9), (13.3.11) and Problem 13.3.
+
+\item Page 434, following (13.3.10). As printed, Theorems 13.2.3 and 13.2.4
+treat $d=2,3$ with the coarse space first. In one dimension see Problem 13.2
+for stability. For (NS2) retain the fine patch estimates. The coarse
+space comes last, so one derivative difference pairs with $\sum_i w_i$.
+At most two fine hats contribute on each interval, giving
+\[
+  \normM{\sum_{i=1}^{n_1}w_i}{\calV}^2
+  \leq 2\sum_{i=1}^{n_1}\normM{w_i}{\calV}^2.
+\]
+Thus on a common bounded energy sublevel set $\mathcal B$ the coarse term
+is bounded with constant $\sqrt{2}L_{\mathcal B}$ independent of $n_1$.
+
+\item Page 435, immediately before (13.3.12). Change
+$u_{1,i}^{1,0}:=u_{1,i}^0$ to $v_{1,i}^{1,0}:=v_{1,i}^0$.
+
+\item Page 435, derivative following (13.3.12). With the corrected
+nonlinearity in (13.3.8), the derivative should read
+\[
+  \frac{\partial F_{1,i}}{\partial x}
+  =\frac{2}{h_1}+h_1\left\{\frac65x^2+\frac3{10}x(y+z)
+                             +\frac1{10}(y^2+z^2)\right\}.
+\]
+
+\item Page 435, sentence preceding the Newton limit. Replace the appeal to
+convexity by the following argument. The cubic $F_{1,i}$ has positive
+derivative everywhere. Translate
+and scale it to $t^3+at+b$, $a>0$, reflecting if needed so the root
+$r\geq0$. For $r>0$, negative iterates increase until nonnegative,
+since a nonpositive limit would be a root. Then
+$N(t)-r=(t-r)^2(2t+r)/(3t^2+a)$ puts the next Newton iterate at or
+above $r$, followed by monotone convergence. If $r=0$,
+$|N(t)|\leq 2|t|/3$. This proves the limit in exact arithmetic.
+
+\item Pages 437--438, following (13.3.15). For $s_0^1\neq0$ the line
+energy is coercive and strictly convex, so it has a unique minimizer.
+For $s_0^1=0$ every scalar solves (13.3.15) and (13.3.16). In this case
+take $\alpha_0^1=0$, skip the line search and set $v_1^2=v_1^1$ in
+place of steps 4 and 5 on page 438.
+
+\item Page 437, following the display for $v_1^2$. Change “which completes
+FASD update” to “which completes the FASD update.”
+
+\item Page 437, after the secant formula. Replace “Once again, unconditional
+convergence is guaranteed by convexity” by “Convergence of the secant
+iteration for this cubic requires a separate argument.” Stop at a zero
+of $G$.
+
+\item Page 439, Figure 13.1 and the paragraph below it. Replace
+$\normM{\alpha_0^1\vs_0^1}{0}$ by $\norml{\alpha_0^1\Po\vs_0^1}$ in the
+legend and text. The plotted quantity is the Euclidean norm after
+prolongation to the fine grid.
+
+\item Page 439, first sentence below Figure 13.1. Change “we use choose
+$n_1=999$” to “we choose $n_1=999$.”
+
+\item Page 440, Problem 13.2. Change “To built this” to “To build this.”
+
+\item Pages 441--448, MATLAB listings. The one-dimensional FASD code in
+the course materials has been updated to incorporate corrections 9, 10,
+and 13.
+
+\end{chaptercorrections}
+
+\othercorrections{List of symbols}
+\begin{enumerate}
+
+\item Page 465, coarse-grid operator. Replace
+$-\Delta_{\ell-1}^{\widetilde D}$ by $-\Delta_{\ell-1}^{D,\circ}$,
+as in (8.8.14).
+
+\item Page 465, $-\Delta_\ell$. The cell-centered difference operator
+approximates the \emph{minus} Laplacian $-\Delta$. Its stencil has
+central coefficient $4/\hsel^2$ and four neighboring coefficients
+$-1/\hsel^2$.
+
+\item Page 466, duality pairing. Remove the comma after the second dot.
+The notation is $\langle\cdot,\cdot\rangle_{\mathcal X',\mathcal X}$.
+See Definition 11.1.11.
+
+\item Page 467, multilevel $T$-matrix. The symbol should be
+$\tTsjsel(m)$. Definition 9.1.10 distinguishes the matrix
+$\tTsjsel(m)=\Psjsel\Tsjsel(m)$ from its factor $\Tsjsel(m)$.
+
+\item Page 467, $\{\vNwselsj\}_{j=1}^{\msel}$. This set consists of
+the new \emph{interior} vertices on level $\ell$. For $\ell\geq1$,
+Definition 10.2.3 gives
+\[
+  \{\vNwselsj\}_{j=1}^{\msel}
+  =\{\vNselsj\}_{j=1}^{\nsel}\setminus
+    \{\vNselmlsj\}_{j=1}^{\nselml}.
+\]
+
+\item Page 468, $|\cdot|_{H^1_0(\Omega)}$. Use $\semiHlO{\cdot}$
+for the $H^1$ seminorm. On $H^1_0(\Omega)$ it agrees with
+$\norm{\cdot}_{H^1_0(\Omega)}$, as in the display following (7.4.2).
+
+\item Page 468, $\wp_H$. The Scott--Zhang interpolation operator maps
+onto the finite element space $\VH$. Replace $\TauH$ by $\VH$.
+See the proof of Lemma 13.2.2.
+
+\item Page 468, $\{\lambda_\ell^{(s,t)}\}_{s,t=1}^{\msel}$.
+Change “eigenvectors” to “eigenvalues.” The corresponding eigenfunctions
+are $w_\ell^{(s,t)}$.
+
+\item Page 469, $L$. The symbol $L$ denotes the index of the finest
+level. The levels run from $0$ to $L$, so there are $L+1$ levels.
+
+\item Page 470, $W^{m,q}(D)$. Replace $m\in\N$ by $m\in\N_0$.
+The derivatives in the definition are weak derivatives, and
+$W^{0,q}(D)=L^q(D)$.
+
+\item Page 470, (E2c). The derivatives $\Diff E_i$ of the local
+energies are \emph{locally} Lipschitz continuous. Assumption 12.4.5
+does not require a global Lipschitz constant.
+
+\end{enumerate}
+\end{document}

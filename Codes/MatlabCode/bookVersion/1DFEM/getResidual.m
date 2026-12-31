@@ -2,9 +2,13 @@ function res = getResidual(f,u)
 
 nl = length(f);
 hl = 1.0/(nl+1);
+if nl == 1
+  res = f-2*u/hl;
+  return
+end
 res = zeros(nl,1);
 
-% Compute residual at boundaries.
+% Compute residual at the first and last interior nodes.
 res(1) = f(1)-(2.0*u(1)-u(2))/hl;
 res(nl) = f(nl)-(-u(nl-1)+2.0*u(nl))/hl;
 

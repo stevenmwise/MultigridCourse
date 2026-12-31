@@ -19,25 +19,35 @@
 % One can set rC = 0.0, provided that homogeneous 
 % Dirichlet boundary conditions are chosen.
 %
-%% Initialization and Parameter
+%% Initialization and Parameters
 
 % Clear command line window and workspace.
 clear; clc;
 
-% Tolerance of residual to stop multigrid iterations.
+% Tolerance for the scaled norm of the exact error.
 tol = 1.0e-09;
 
 % Number of interior cells in x,y at finest level.
 nL = [1024,1024]; 
 
-% Number of multigrid levels.
+% Finest multigrid level index (levels 0 through L).
 L = 10;            
 
 % Define the domain of the equation.
 xLower = [0.0,0.0];
 xUpper = [1.0,1.0];
 
-hLvec = (xUpper-xLower)./nL;
+validateattributes(nL,{'numeric'},...
+  {'vector','numel',2,'real','finite','integer','positive'},'','nL');
+validateattributes(xLower,{'numeric'},...
+  {'vector','numel',2,'real','finite'},'','xLower');
+validateattributes(xUpper,{'numeric'},...
+  {'vector','numel',2,'real','finite'},'','xUpper');
+domainWidth = xUpper(:)-xLower(:);
+if any(domainWidth <= 0)
+  error('Each upper bound must exceed the lower bound.');
+end
+hLvec = domainWidth./nL(:);
 
 % Parameters for the multigrid solver.
 pCycle = 1;
@@ -50,18 +60,16 @@ rC     = 2.0;
 %% Setting up the multigrid solver
 
 % Check mesh spacing.
-if abs(hLvec(1)-hLvec(2)) > 1.0e-14
+if abs(hLvec(1)-hLvec(2)) > 32*eps(max(hLvec))
   error('Grid spacing mismatch in x vs y');
 end
 hL = hLvec(1);
 
-% Check that nL is divisible by 2^(L-1).
-nl = nL;
-for k = L-1:-1:0
-  if any(mod(nl,2) ~= 0)
-    error('nL not divisible by 2^L.  Coarsening error.');
-  end
-  nl = nl/2;
+% Check that nL is divisible by 2^L.
+validateattributes(L,{'numeric'},...
+  {'scalar','real','finite','integer','nonnegative'},'','L');
+if any(mod(nL,2^L) ~= 0)
+  error('nL not divisible by 2^L.  Coarsening error.');
 end
 
 MGParam.nL     = nL;
@@ -76,7 +84,7 @@ MGParam.kMax   = kMax;
 MGParam.tol    = tol;
 MGParam.rC     = rC;
 
-% Allocate solution arrays (with ghost layers).
+% Start from zero and include ghost cells in both solutions.
 u      = zeros(nL(1)+2,nL(2)+2);
 uExact = zeros(nL(1)+2,nL(2)+2);
 f      = zeros(nL(1)  ,nL(2)  );
@@ -89,10 +97,10 @@ DnS    = zeros(nL(1)  ,nL(2)+1);
 % so we can test the true algebraic error.
 for i = 1:nL(1)
   x = (i-0.5)*hL+xLower(1);
-  xArg = 3.0*pi*x/xUpper(1);
+  xArg = 3.0*pi*(x-xLower(1))/domainWidth(1);
   for j = 1:nL(2)
     y = (j-0.5)*hL+xLower(2);
-    yArg = 3.0*pi*y/xUpper(2);
+    yArg = 3.0*pi*(y-xLower(2))/domainWidth(2);
     uExact(i+1,j+1) = exp(cos(xArg)*cos(yArg));
     xCC(i,j) = x;
     yCC(i,j) = y;
@@ -103,10 +111,10 @@ end
 % arrays DeW, DnS:
 for i = 1:nL(1)+1
   xEdge = (i-1.0)*hL+xLower(1);
-  xArg = 2.0*pi*xEdge/xUpper(1);
+  xArg = 2.0*pi*(xEdge-xLower(1))/domainWidth(1);
   for j = 1:nL(2)
     yEdge = (j-0.5)*hL+xLower(2);
-    yArg = 2.0*pi*yEdge/xUpper(2);
+    yArg = 2.0*pi*(yEdge-xLower(2))/domainWidth(2);
 
 % Evaluate D at the east-west edge point:
     DeW(i,j) = 1.0+0.5*sin(xArg)*cos(yArg);
@@ -115,10 +123,10 @@ end
 
 for i = 1:nL(1)
   xEdge = (i-0.5)*hL+xLower(1);
-  xArg = 2.0*pi*xEdge/xUpper(1);
+  xArg = 2.0*pi*(xEdge-xLower(1))/domainWidth(1);
   for j = 1:nL(2)+1
     yEdge = (j-1.0)*hL+xLower(2);
-    yArg = 2.0*pi*yEdge/xUpper(2);
+    yArg = 2.0*pi*(yEdge-xLower(2))/domainWidth(2);
     
 % Evaluate D at the north-south edge point:
     DnS(i,j) = 1.0+0.5*sin(xArg)*cos(yArg);
@@ -144,7 +152,12 @@ uPlot(1:nL(1),1:nL(2)) = u(2:nL(1)+1,2:nL(2)+1);
 figure(1)
 clf
 
-surf(xCC,yCC,uPlot,'EdgeColor','none');
+if any(nL == 1)
+  % A surface requires at least two cells along each axis.
+  scatter(xCC(:),yCC(:),36,uPlot(:),'filled');
+else
+  surf(xCC,yCC,uPlot,'EdgeColor','none');
+end
 title('Numerical Solution u');
 xlabel('x');
 ylabel('y');
@@ -155,51 +168,40 @@ axis equal tight;
 
 figure(2)
 clf
-semilogy(errVals(1:kStop,3),'bo','LineWidth',1.5)
+semilogy(1:kStop,errVals(1:kStop,3),'bo','LineWidth',1.5)
 hold on
-semilogy(errVals(1:kStop,2),'rs','LineWidth',1.5)
-hold on
-semilogy(errVals(1:kStop,1),'kd','LineWidth',1.5)
-hold on
+semilogy(1:kStop,errVals(1:kStop,2),'rs','LineWidth',1.5)
+semilogy(1:kStop,errVals(1:kStop,1),'kd','LineWidth',1.5)
+labels = {...
+  '$\left\|{\bf u}_L^{\rm E}-{\bf u}_L^k\right\|_L$',...
+  '$\left\|{\bf u}_L^k-{\bf u}_L^{k-1} \right\|_L$',...
+  '$\left\|{\bf r}_L^k\right\|_L$'};
+info = {['$m_1 = ' num2str(m1) '$'],...
+        ['$m_2 = ' num2str(m2) '$'],...
+        ['$p = ' num2str(pCycle) '$'],...
+        ['$\omega = ' num2str(omega) '$']};
 
-rate = 1.0;
-if kStop >= 4
+% A log-linear fit needs four positive exact errors.
+rate = NaN;
+if kStop >= 4 && all(errVals(kStop-3:kStop,3) > 0)
   kv = kStop-3:kStop;
-  le = log(errVals(kStop-3:kStop,3));
+  le = log(errVals(kv,3));
   p1 = polyfit(kv,le,1);
   rate = exp(p1(1));
   p1k = polyval(p1,1:kStop);
   semilogy(1:kStop,exp(p1k),'-k')
-else
-  semilogy(errVals(1:kStop,1),'.','LineWidth',1.5)
+  labels{end+1} = 'log-linear fit';
+  info = [{['$\gamma_{\rm comp} = $' num2str(rate,'%.5e')]},info];
 end
 
 xlabel('$k$','Interpreter','latex');
 title('Multigrid Iteration Errors',...
   'Interpreter','latex');
-legend(...
-  '$\left\|{\bf u}_L^{\rm E}-{\bf u}_L^k\right\|_L$',...
-  '$\left\|{\bf u}_L^k-{\bf u}_L^{k-1} \right\|_L$',...
-  '$\left\|{\bf r}_L^k\right\|_L$',...
-  'log-linear fit','Interpreter','latex');
-text(1.5,128*MGParam.tol,strcat(...
-  '$\gamma_{\rm comp} =\hspace{.1cm}$',...
-  num2str(rate,'%10.5e')),'FontSize',14,...
-  'Interpreter','latex')
-text(1.5,32*MGParam.tol,strcat('$m_1 =\hspace{.1cm}$',...
-  num2str(MGParam.m1)),'FontSize',14,...
-  'Interpreter','latex')
-text(1.5,8*MGParam.tol,strcat('$m_2 =\hspace{.1cm}$',...
-  num2str(MGParam.m2)),'FontSize',14,...
-  'Interpreter','latex')
-text(1.5,2*MGParam.tol,strcat('$p =\hspace{.1cm}$',...
-  num2str(MGParam.pCycle)),'FontSize',14,...
-  'Interpreter','latex')
-text(1.5,0.5*MGParam.tol,...
-  strcat('$\omega =\hspace{.1cm}$',...
-  num2str(MGParam.omega)),'FontSize',14,...
-  'Interpreter','latex')
+legend(labels,'Interpreter','latex');
+text(0.08,0.05,info,'Units','normalized',...
+  'VerticalAlignment','bottom','FontSize',14,...
+  'Interpreter','latex');
 printstr = strcat('Err_nL_',num2str(MGParam.nL(1)),...
-  '_m1_',num2str(MGParam.m1),'.pdf');
+  '_m1_',num2str(MGParam.m1),'_2D.pdf');
 exportgraphics(gca, printstr)
 hold off

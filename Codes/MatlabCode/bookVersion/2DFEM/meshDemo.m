@@ -1,8 +1,9 @@
 % Mesh generation, refinement and visualization
 
-hold off; close all; clear all;
+% Requires the iFEM mesh and visualization routines on the MATLAB path.
+close all; clear;
 
-%% Create a L-shaped domain
+%% Create an L-shaped domain
 
 % Specifying the coordinates.
 nodeL = [0,-1;1,-1;1,0;1,1;0,1;-1,1;-1,0;0,0];  
@@ -39,13 +40,13 @@ title('Mesh of rectangular domain',...
 
 % Circular mesh with center (0,1) and radius 2,
 % mesh size 0.5
-[nodeRectangular,elemRectangular] =...
+[nodeCircular,elemCircular] =...
                                    circlemesh(0,1,2,0.5);
 figure; hold off
-showmesh(nodeRectangular,elemRectangular); 
+showmesh(nodeCircular,elemCircular);
 axis on;
-findelem(nodeRectangular,elemRectangular);  
-findnode(nodeRectangular);      
+findelem(nodeCircular,elemCircular);
+findnode(nodeCircular);
 title('Mesh of circular domain',...
       'Units','normalized','Position',[0.5,1.05,0]);
 
@@ -60,7 +61,7 @@ title('Mesh of circular domain',...
 % MATLAB Central File Exchange. 
 % Retrieved January 30, 2025.
 
-load("cat.mat")
+load(fullfile(fileparts(mfilename('fullpath')),'cat.mat'),'nodeCat','elemCat');
 figure; hold off
 showmesh(nodeCat,elemCat); 
 axis on;      

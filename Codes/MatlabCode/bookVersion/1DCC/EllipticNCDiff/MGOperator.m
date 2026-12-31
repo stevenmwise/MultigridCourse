@@ -20,7 +20,7 @@ if level > 0
   % Coarse grid interior dimension is nc.
   nc = nf/2;
 
-  % Compute the residual and restric to the coarse grid.
+  % Compute the residual and restrict to the coarse grid.
   cGr = restriction(getResidual(u,f,DeW,rC,hf));
     
   % Restrict the diffusion coefficients to the coarse

@@ -21,20 +21,22 @@ tol = 1.0e-09;
 % Number of interior points at finest level.
 nL = 1023;
 
-% Number of multigrid levels.
+% Finest level index. Levels 0 through L give L+1 levels.
 L = 9;
 
 % Define the domain of the equation.
 xLower = 0.0;
 xUpper = 1.0;
 
-% Grid spacing at finest level.
-hL = 1/(nL+1);
-
-% Check that nL+1 is divisible by 2^(L+1) for coarsening.
-if mod(nL+1,2^(L+1)) ~= 0
-  error('Coarsening error: L is too large.');
+% L restrictions must leave at least one coarse interior point.
+validateattributes(nL,{'numeric'},{'scalar','integer','positive','finite'});
+validateattributes(L,{'numeric'},{'scalar','integer','nonnegative','finite'});
+if mod(nL+1,2^L) ~= 0 || (nL+1)/2^L < 2
+  error('The fine grid cannot be coarsened L times to a nonempty grid.');
 end
+
+% Grid spacing at the finest level.
+hL = 1/(nL+1);
 
 % Initialize our approximate solution (e.g. random).
 rng(1234);
@@ -63,19 +65,15 @@ tic;
                           tol, precond);
 toc;
 
-% Trim the error vector to the actual number of 
-% iterations.
-if iter == 0
-  errVec = errVecFull(1);
-  iter = 1;
-else
-  errVec = errVecFull(1:iter);
-end
-
-% We can do a quick final L2 error check.
+% errVec(1) is the initial error and iter counts completed PCG updates.
+errVec = errVecFull(1:iter+1);
 finalErr = errVec(end);
-fprintf('Final error in L2 sense = %g\n',finalErr);
-fprintf('Code terminated after %d iterations\n',iter);
+fprintf('Final Euclidean error norm = %g\n',finalErr);
+fprintf('PCG stopped after %d updates',iter);
+if finalErr > tol
+  fprintf(' (tolerance not reached)');
+end
+fprintf('\n');
 
 %% Plotting
 
@@ -89,62 +87,41 @@ axis([xLower,xUpper,-1.0,2.0]);
 
 figure(2);
 clf;
-% Plot the true error history up to the stopping
-% iteration.
-semilogy(1:iter,errVec,'ro','LineWidth',1.5);
+% Include the initial error at k = 0.
+plot(0:iter,errVec,'ro','LineWidth',1.5,...
+         'DisplayName','$\|{\bf u}_L^{\rm E}-{\bf u}_L^k\|_2$');
+if all(errVec > 0)
+  set(gca,'YScale','log');
+end
 xlabel('$k$','Interpreter','latex');
-% Corrected title for true error plot.
-title('PCG-BPX Iteration Error Plot',...
-  'Interpreter','latex');
+ylabel('Euclidean error norm');
+title('PCG-BPX Iteration Error Plot','Interpreter','latex');
 hold on;
 
-% Calculate convergence rate from last few iterations.
+% Fit the errors after the last four updates, excluding the initial guess.
 rate = NaN;
-rateStr = 'NaN';
-
-% Check if enough iterations were performed for rate 
-% calculation.
 if iter >= 4
-
-  % Indices for the last 4 iterations performed.
   kv = (iter-3):iter;
-
-  % Corresponding error values.
-  last_errors = errVec(kv);
-
-  % Ensure the errors used for log are strictly positive.
-  if all(last_errors > 0)
-    le = log(last_errors);
-    p1 = polyfit(kv',le,1);
+  last_errors = errVec(kv+1);
+  if all(isfinite(last_errors) & last_errors > 0)
+    p1 = polyfit(kv',log(last_errors),1);
     rate = exp(p1(1));
-    rateStr = num2str(rate,'%10.5e');
-
-    % Plot the fitted line based on calculated rate.
-    p1k = polyval(p1,1:iter);
-    semilogy(1:iter,exp(p1k),'b','LineWidth',2)
+    p1k = polyval(p1,0:iter);
+    plot(0:iter,exp(p1k),'b','LineWidth',2,...
+             'DisplayName','Log-linear fit');
   end
 end
+legend('show','Interpreter','latex','Location','northeast');
 
-legend(['$\left\|{\bf u}_{\rm exact} - ',...
-        '{\bf u}^k\right\|_2$'],...
-        'Interpreter','latex');
-
-textYbase = min(errVec(errVec>0));
-if isempty(textYbase) || textYbase < tol
-  textYbase = tol;
+info = {['$L = ' num2str(L) '$'],['$n_L = ' num2str(nL) '$']};
+if isfinite(rate)
+  fprintf('Computed contraction factor = %.5e\n',rate);
+  info = [{['$\gamma_{\rm comp} = ' num2str(rate,'%.6g') '$']},info];
+else
+  fprintf('No fit available from the last four updates.\n');
 end
-textYrate = max(textYbase*100,tol*256);
-textYL = textYrate/8;
-textYnL = textYrate/32;
-
-% Display the calculated rate.
-text(1.5,textYrate,...
-  strcat('$\gamma_{\rm comp} =\hspace{.1cm}$',...
-  rateStr),'FontSize',14,'Interpreter', 'latex');
-text(1.5, textYL, strcat('$L =\hspace{.1cm}$',...
-  num2str(L)),'FontSize',14,'Interpreter','latex')
-text(1.5, textYnL, strcat('$n_L =\hspace{.1cm}$',...
-  num2str(nL)),'FontSize',14,'Interpreter','latex')
+text(0.03,0.05,info,'Units','normalized','VerticalAlignment','bottom',...
+     'FontSize',12,'Interpreter','latex');
 printstr = strcat('TrueErr_nL_',...
   num2str(nL),'_L_',num2str(L),'.pdf');
 grid on

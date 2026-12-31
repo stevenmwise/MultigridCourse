@@ -1,0 +1,661 @@
+\newcommand{\msfA}{\mathsf{A}}
+\newcommand{\msfB}{\mathsf{B}}
+\newcommand{\msfC}{\mathsf{C}}
+\newcommand{\msfD}{\mathsf{D}}
+\newcommand{\msfE}{\mathsf{E}}
+\newcommand{\msfF}{\mathsf{F}}
+\newcommand{\msfG}{\mathsf{G}}
+\newcommand{\msfH}{\mathsf{H}}
+\newcommand{\msfI}{\mathsf{I}}
+\newcommand{\msfJ}{\mathsf{J}}
+\newcommand{\msfK}{\mathsf{K}}
+\newcommand{\msfL}{\mathsf{L}}
+\newcommand{\msfM}{\mathsf{M}}
+\newcommand{\msfN}{\mathsf{N}}
+\newcommand{\msfO}{\mathsf{O}}
+\newcommand{\msfP}{\mathsf{P}}
+\newcommand{\msfQ}{\mathsf{Q}}
+\newcommand{\msfR}{\mathsf{R}}
+\newcommand{\msfS}{\mathsf{S}}
+\newcommand{\msfT}{\mathsf{T}}
+\newcommand{\msfU}{\mathsf{U}}
+\newcommand{\msfV}{\mathsf{V}}
+\newcommand{\msfW}{\mathsf{W}}
+\newcommand{\msfX}{\mathsf{X}}
+\newcommand{\msfY}{\mathsf{Y}}
+\newcommand{\msfZ}{\mathsf{Z}}
+
+\newcommand{\Rh}{\mathcal{R}_h}
+\newcommand{\Bisel}{\mathcal{B}_\ell}
+\newcommand{\Biselml}{\mathcal{B}_{\ell-1}}
+\newcommand{\Rsel}{\mathcal{R}_\ell}
+\newcommand{\pRselml}{\mathcal{R}_{\ell-1}}
+\newcommand{\pRj}{\mathcal{R}_{j}}
+\newcommand{\bil}[1]{\BilinA\left (#1\right)}
+\DeclareMathOperator{\diam}{diam}
+
+\newcommand{\MG}[1]{{\rm MG}\left(#1\right)}
+\newcommand{\FMG}[1]{{\rm FMG}\left(#1\right)}
+\newcommand{\TG}[1]{{\rm TG}\left(#1\right)}
+\newcommand{\SSO}[1]{{\rm SSO}\left(#1\right)}
+\newcommand{\FASD}[1]{{\rm FASD}\left(#1\right)}
+\newcommand{\FAS}[1]{{\rm FAS}\left(#1\right)}
+\newcommand{\FASDALS}[1]{{\rm FASDALS}\left(#1\right)}
+\newcommand{\NLGS}[1]{{\rm NLGS}\left(#1\right)}
+
+\newcommand{\Mn}{\mathcal{M}_{n}}
+\newcommand{\Mnn}{\mathcal{M}_{n\times n}}
+\newcommand{\Mmn}{\mathcal{M}_{m\times n}}
+\newcommand{\vwseln}{\boldsymbol{w}_\ell}
+\newcommand{\vwselsup}[1]{\boldsymbol{w}_\ell^{(#1)}}
+\newcommand{\epislonsel}[1]{{\epsilon}_\ell^{(#1)}}
+\newcommand{\vwselsk}{\boldsymbol{w}_\ell^{(k)}}
+\newcommand{\vwselml}{\boldsymbol{w}_{\ell-1}}
+\newcommand{\omeso}{\omega_0}
+\newcommand{\epssk}{\epsilon_k}
+\newcommand{\epssnk}{\epsilon_{k'}}
+\newcommand{\alphask}{\alpha_k}
+\newcommand{\alphasno}{\alpha_{n_0+1}}
+\newcommand{\betask}{\beta_k}
+\newcommand{\etaselsk}{\eta_\ell^{(k)}}
+\newcommand{\betasno}{\beta_{n_0+1}}
+\newcommand{\no}{n_0}
+\newcommand{\nsel}{n_\ell}
+\newcommand{\msel}{m_\ell}
+\newcommand{\hsel}{h_\ell}
+\newcommand{\hselml}{h_{\ell-1}}
+\newcommand{\nselml}{n_{\ell-1}}
+\newcommand{\rhosone}{\rho_1}
+\newcommand{\rhosel}{\rho_\ell}
+\newcommand{\Tso}{\mathcal{T}_0}
+\newcommand{\Tsl}{\mathcal{T}_1}
+\newcommand{\Tsel}{\mathcal{T}_\ell}
+\newcommand{\Tselml}{\mathcal{T}_{\ell-1}}
+\newcommand{\Vsel}{V_\ell}
+\newcommand{\Hisel}{\mathcal{H}_\ell}
+\newcommand{\BiselsV}{\mathcal{B}_\ell^V}
+\newcommand{\BiselsW}{\mathcal{B}_\ell^W}
+\newcommand{\Wsel}{W_\ell}
+\newcommand{\Vselml}{V_{\ell-1}}
+\newcommand{\vselml}{v_{\ell-1}}
+\newcommand{\vselmlsi}{v_{\ell-1,i}}
+\newcommand{\vselsi}{v_{\ell,i}}
+\newcommand{\vselsj}{v_{\ell,j}}
+\newcommand{\vsel}{v_\ell}
+\newcommand{\wsel}{w_\ell}
+\newcommand{\wselml}{w_{\ell-1}}
+\newcommand{\vvselsnsel}{\boldsymbol{v}_\ell^{(n_\ell)}}
+\newcommand{\vvselsl}{\boldsymbol{v}_\ell^{(1)}}
+\newcommand{\vvselsp}{\boldsymbol{v}_\ell^{'}}
+\newcommand{\vvselstp}{\boldsymbol{v}_\ell^{''}}
+\newcommand{\TsL}{\mathcal{T}_L}
+\newcommand{\Tsx}[1]{\mathcal{T}_{#1}}
+\newcommand{\Io}{\msfI_0}
+\newcommand{\il}{\msfI_1}
+\newcommand{\Cl}{\msfC_1}
+\newcommand{\Laml}{\Lambda_1}
+\newcommand{\lamselsl}{\lambda_\ell^{(1)}}
+\newcommand{\lamselsnsel}{\lambda_\ell^{(\nsel)}}
+\newcommand{\lamselsk}{\lambda_\ell^{(k)}}
+\newcommand{\Lamsel}{\Lambda_\ell}
+\newcommand{\Lamselsml}{\Lambda_\ell^{-1}}
+\newcommand{\invLaml}{\Lambda_1^{-1}}
+\newcommand{\ml}{m_1}
+\newcommand{\mll}{m_2}
+\newcommand{\nl}{n_1}
+\newcommand{\Ao}{\msfA_0}
+\newcommand{\AL}{\msfA_L}
+\newcommand{\AsL}{\msfA_L}
+\newcommand{\Ah}{\msfA_h}
+\newcommand{\AH}{\msfA_H}
+\newcommand{\Al}{\msfA_1}
+\newcommand{\Ael}{\msfA_\ell}
+\newcommand{\Asel}{\msfA_\ell}
+\newcommand{\Msel}{\msfM_\ell}
+\newcommand{\Asj}{\msfA_j}
+\newcommand{\Aselml}{\msfA_{\ell-1}}
+\newcommand{\Relml}{\msfR_{\ell-1}}
+\newcommand{\Pselml}{\msfP_{\ell-1}}
+\newcommand{\Qselml}{\msfQ_{\ell-1}}
+\newcommand{\Ro}{\msfR_0}
+\newcommand{\Rl}{\msfR_1}
+\newcommand{\Rel}{\msfR_\ell}
+\newcommand{\Rselml}{\msfR_{\ell-1}}
+\newcommand{\nelml}{n_{\ell-1}}
+\newcommand{\Po}{\msfP_0}
+\newcommand{\Pl}{\msfP_1}
+\newcommand{\Psel}{\msfP_\ell}
+\newcommand{\Qsel}{\msfQ_{\ell}}
+\newcommand{\Zsel}{\msfZ_{\ell}}
+\newcommand{\Pelml}{\msfP_{\ell-1}}
+
+
+\newcommand{\ve}{\boldsymbol{e}}
+\newcommand{\vn}{\boldsymbol{n}}
+\newcommand{\vr}{\boldsymbol{r}}
+\newcommand{\vs}{\boldsymbol{s}}
+\newcommand{\vu}{\boldsymbol{u}}
+\newcommand{\vv}{\boldsymbol{v}}
+\newcommand{\vw}{\boldsymbol{w}}
+\newcommand{\vx}{\boldsymbol{x}}
+\newcommand{\vy}{\boldsymbol{y}}
+\newcommand{\vz}{\boldsymbol{z}}
+\newcommand{\vp}{\boldsymbol{p}}
+\newcommand{\vg}{\boldsymbol{g}}
+\newcommand{\vd}{\boldsymbol{d}}
+
+\newcommand{\vuk}{\boldsymbol{u}^k}
+\newcommand{\vukhalf}{\boldsymbol{u}^{k+1/2}}
+\newcommand{\vvkl}{\boldsymbol{v}^{k+1}}
+\newcommand{\vuo}{\boldsymbol{u}^0}
+\newcommand{\uo}{u_0}
+\newcommand{\ul}{u_1}
+\newcommand{\vo}{\mathbf{0}}
+\newcommand{\vul}{\boldsymbol{u}^1}
+\newcommand{\usel}{u_\ell}
+\newcommand{\uusel}{\boldsymbol{u}_\ell}
+\newcommand{\vusL}{\boldsymbol{u}_L}
+\newcommand{\vvsL}{\boldsymbol{v}_L}
+\newcommand{\vwsj}{\boldsymbol{w}_j}
+\newcommand{\husel}{\hat{u}_\ell}
+\newcommand{\huselml}{\hat{u}_{\ell-1}}
+\newcommand{\hesel}{\hat{e}_\ell}
+\newcommand{\heselml}{\hat{e}_{\ell-1}}
+\newcommand{\hvesel}{\hat{\boldsymbol{e}}_\ell}
+\newcommand{\heso}{\hat{e}_0}
+\newcommand{\uselss}{{u}_\ell^*}
+\newcommand{\uselml}{{u}_{\ell-1}}
+\newcommand{\uselmlss}{{u}_{\ell-1}^*}
+\newcommand{\uselmlsp}{{u}'_{\ell-1}}
+\newcommand{\vuselmlsp}{\boldsymbol{u}'_{\ell-1}}
+\newcommand{\vuselml}{\boldsymbol{u}_{\ell-1}}
+\newcommand{\vusLsk}{\boldsymbol{u}_L^k}
+\newcommand{\vusLskpl}{\boldsymbol{u}_L^{k+1}}
+\newcommand{\vuselso}{\boldsymbol{u}_\ell^{(0)}}
+\newcommand{\vuselsth}{\boldsymbol{u}_\ell^{(3)}}
+\newcommand{\vuselst}{\boldsymbol{u}_\ell^{(2)}}
+\newcommand{\vuselsl}{\boldsymbol{u}_\ell^{(1)}}
+\newcommand{\vuselss}{\boldsymbol{u}_\ell^{*}}
+\newcommand{\vuselslml}{\boldsymbol{u}_\ell^{(1, m_1)}}
+\newcommand{\vuselslo}{\boldsymbol{u}_\ell^{(1,0)}}
+\newcommand{\vuselstho}{\boldsymbol{u}_\ell^{(3,0)}}
+\newcommand{\vuselssi}{\boldsymbol{u}_\ell^{(\sigma)}}
+\newcommand{\vuselssipl}{\boldsymbol{u}_\ell^{(\sigma+1)}}
+\newcommand{\vuselslsi}{\boldsymbol{u}_\ell^{(1,\sigma)}}
+\newcommand{\vuselslsipl}{\boldsymbol{u}_\ell^{(1,\sigma+1)}}
+\newcommand{\vuselsthsi}{\boldsymbol{u}_\ell^{(3,\sigma)}}
+\newcommand{\vuselsthsipl}{\boldsymbol{u}_\ell^{(3,\sigma+1)}}
+\newcommand{\vuselsthmt}{\boldsymbol{u}_\ell^{(3, m_2)}}
+\newcommand{\vwsel}{\boldsymbol{w}_\ell}
+\newcommand{\vrselsl}{\boldsymbol{r}_\ell^{(1)}}
+\newcommand{\vrselmlsl}{\boldsymbol{r}_{\ell-1}^{(1)}}
+\newcommand{\vqso}{\boldsymbol{q}_0}
+\newcommand{\vqselslo}{\boldsymbol{q}_\ell^{(1,0)}}
+\newcommand{\vqselsl}{\boldsymbol{q}_{\ell}^{(1)}}
+\newcommand{\vqselml}{\boldsymbol{q}_{\ell-1}}
+\newcommand{\vqselmlslo}{\boldsymbol{q}_{\ell-1}^{(1,0)}}
+\newcommand{\vqselmlsl}{\boldsymbol{q}_{\ell-1}^{(1)}}
+\newcommand{\vqselmlsp}{\boldsymbol{q}_{\ell-1}^{(p)}}
+\newcommand{\vqselmlslsi}{\boldsymbol{q}_{\ell-1}^{(1,\sigma)}}
+\newcommand{\vqselmlsll}{\boldsymbol{q}_{\ell-1}^{(1,1)}}
+\newcommand{\vqselmlslp}{\boldsymbol{q}_{\ell-1}^{(1,p)}}
+\newcommand{\vqselmlslsipl}{\boldsymbol{q}_{\ell-1}^{(1,\sigma+1)}}
+\newcommand{\vgsel}{\boldsymbol{g}_\ell}
+\newcommand{\vgselml}{\boldsymbol{g}_{\ell-1}}
+\newcommand{\vgso}{\boldsymbol{g}_0}
+\newcommand{\vgsl}{\boldsymbol{g}_1}
+\newcommand{\vule}{\boldsymbol{u}_1^{\rm E}}
+\newcommand{\vuLe}{\boldsymbol{u}_L^{\rm E}}
+\newcommand{\vusl}{\boldsymbol{u}_1}
+\newcommand{\Ssel}{\msfS_\ell}
+\newcommand{\vusel}{\boldsymbol{u}_\ell}
+\newcommand{\psiselsi}{\psi_{\ell,i}}
+\newcommand{\phiselsi}{\phi_{\ell,i}}
+\newcommand{\phiselsj}{\phi_{\ell,j}}
+\newcommand{\psiselsI}{\psi_{\ell,I}}
+
+\newcommand{\psiselsJ}{\psi_{\ell,J}}
+\newcommand{\psiselmlsi}{\psi_{\ell-1,i}}
+\newcommand{\psiselmlsj}{\psi_{\ell-1,j}}
+\newcommand{\psiselsj}{\psi_{\ell,j}}
+\newcommand{\vN}{\boldsymbol{N}}
+\newcommand{\vNselsi}{\boldsymbol{N}_{\ell,i}}
+\newcommand{\vNselsj}{\boldsymbol{N}_{\ell,j}}
+\newcommand{\vNwselsj}{\boldsymbol{N}_{\ell,j}^W}
+\newcommand{\vNselmlsi}{\boldsymbol{N}_{\ell-1,i}}
+\newcommand{\vNselmlsj}{\boldsymbol{N}_{\ell-1,j}}
+\newcommand{\Nselsj}{{\msfN}_{\ell,j}}
+\newcommand{\pselmlsjsi}{p_{\ell-1,j,i}}
+\newcommand{\pselmlsisj}{p_{\ell-1,i,j}}
+\newcommand{\pselmlsJsj}{p_{\ell-1,J,j}}
+\newcommand{\pselmlsIsi}{p_{\ell-1,I,i}}
+\newcommand{\Psjsel}{\msfP_{j,\ell}}
+\newcommand{\Rsjsel}{\msfR_{j,\ell}}
+\newcommand{\Pisjsel}{\Pi_{j,\ell}}
+\newcommand{\vvsel}{\boldsymbol{v}_\ell}
+\newcommand{\vvselsk}{\boldsymbol{v}_\ell^{(k)}}
+\newcommand{\vzsl}{\boldsymbol{z}_1}
+\newcommand{\vvsl}{\boldsymbol{v}_1}
+\newcommand{\vusls}{\boldsymbol{u}_1^{(\sigma)}}
+\newcommand{\vuslsl}{\boldsymbol{u}_1^{(\sigma+1)}}
+\newcommand{\vrslss}{\boldsymbol{r}_1^{(\sigma)}}
+\newcommand{\vrslssl}{\boldsymbol{r}_1^{(\sigma+1)}}
+\newcommand{\vull}{\boldsymbol{u}_1^{(1)}}
+\newcommand{\vuslsk}{\boldsymbol{u}_1^{(k)}}
+\newcommand{\laslsk}{\lambda_1^{(k)}}
+\newcommand{\lasosk}{\lambda_0^{(k)}}
+\newcommand{\vvslsk}{\boldsymbol{v}_1^{(k)}}
+\newcommand{\vvslsi}{\boldsymbol{v}_1^{(i)}}
+\newcommand{\vvslsj}{\boldsymbol{v}_1^{(j)}}
+\newcommand{\vvslsnk}{\boldsymbol{v}_1^{(k')}}
+\newcommand{\vvsosnk}{\boldsymbol{v}_0^{(k')}}
+\newcommand{\vvsosk}{\boldsymbol{v}_0^{(k)}}
+\newcommand{\muslsk}{\mu_1^{(k)}}
+\newcommand{\nusk}{\nu_k}
+\newcommand{\muselsk}{\mu_\ell^{(k)}}
+\newcommand{\muslsnk}{\mu_1^{(k')}}
+\newcommand{\epsskss}{\epsilon_k^{(\sigma)}}
+\newcommand{\vvslisk}{\boldsymbol{v}_{1,i}^{(k)}}
+\newcommand{\xsli}{x_{1,i}}
+\newcommand{\vult}{\boldsymbol{u}_1^{(2)}}
+\newcommand{\muslsl}{\mu_1^{(1)}}
+\newcommand{\vulth}{\boldsymbol{u}_1^{(3)}}
+\newcommand{\vulthm}{\boldsymbol{u}_1^{(3,m_2)}}
+\newcommand{\vulk}{\boldsymbol{u}^k_1}
+\newcommand{\vuselsE}{\boldsymbol{u}_{\ell}^{\rm E}}
+\newcommand{\vvselml}{\boldsymbol{v}_{\ell-1}}
+\newcommand{\hvusel}{\hat{\boldsymbol{u}}_{\ell}}
+\newcommand{\hvuselml}{\hat{\boldsymbol{u}}_{\ell-1}}
+\newcommand{\vulo}{\boldsymbol{u}^{(1,0)}_1}
+\newcommand{\vuso}{\boldsymbol{u}_0}
+\newcommand{\vusLsE}{\boldsymbol{u}_L^{\rm E}}
+\newcommand{\vuslsE}{\boldsymbol{u}_1^{\rm E}}
+
+\newcommand{\vusLsb}{\boldsymbol{u}_L^\Box}
+\newcommand{\vuslso}{\boldsymbol{u}_1^{(0)}}
+\newcommand{\vusLso}{\boldsymbol{u}_L^{(0)}}
+\newcommand{\vultho}{\boldsymbol{u}^{(3,0)}_1}
+\newcommand{\vuls}{\boldsymbol{u}^{(1, \sigma)}_1}
+\newcommand{\vulths}{\boldsymbol{u}^{(3, \sigma)}_1}
+\newcommand{\vulml}{\boldsymbol{u}^{(1, m_1)}_1}
+\newcommand{\vulsl}{\boldsymbol{u}^{(1, \sigma+1)}_1}
+\newcommand{\veslsk}{\boldsymbol{e}^{k}_1}
+\newcommand{\veslskpl}{\boldsymbol{e}^{k+1}_1}
+\newcommand{\veslssl}{\boldsymbol{e}^{(\sigma+1)}_1}
+\newcommand{\veslss}{\boldsymbol{e}^{(\sigma)}_1}
+\newcommand{\vulthsl}{\boldsymbol{u}^{(3, \sigma+1)}_1}
+\newcommand{\vukl}{\boldsymbol{u}^{k+1}}
+\newcommand{\vulfd}{\boldsymbol{u}_1^{\rm FD}}
+\newcommand{\vflfd}{\boldsymbol{f}_1^{\rm FD}}
+\newcommand{\vfsL}{\boldsymbol{f}_L}
+\newcommand{\vfsl}{\boldsymbol{f}_1}
+\newcommand{\vulfe}{\boldsymbol{u}_1^{\rm FE}}
+\newcommand{\vflfe}{\boldsymbol{f}_1^{\rm FE}}
+\newcommand{\vrsLsb}{\boldsymbol{r}_L^{\Box}}
+\newcommand{\vesLsb}{\boldsymbol{e}_L^{\Box}}
+\newcommand{\vesLsk}{\boldsymbol{e}_L^{k}}
+\newcommand{\vesLskpl}{\boldsymbol{e}_L^{k+1}}
+\newcommand{\vfL}{\boldsymbol{f}_L}
+\newcommand{\vrk}{\boldsymbol{r}^k}
+\newcommand{\vrkl}{\boldsymbol{r}^k}
+\newcommand{\vrll}{\boldsymbol{r}_1^{(1)}}
+\newcommand{\vrol}{\boldsymbol{r}_0^{(1)}}
+\newcommand{\vqol}{\boldsymbol{q}_0^{(1)}}
+\newcommand{\vqll}{\boldsymbol{q}_1^{(1)}}
+\newcommand{\vf}{\boldsymbol{f}}
+\newcommand{\vfo}{\boldsymbol{f}_0}
+\newcommand{\vfl}{\boldsymbol{f}_1}
+\newcommand{\vfk}{\boldsymbol{f}^k}
+\newcommand{\vek}{\boldsymbol{e}^k}
+\newcommand{\vell}{\boldsymbol{e}_1^{(1)}}
+\newcommand{\velt}{\boldsymbol{e}_1^{(2)}}
+\newcommand{\velth}{\boldsymbol{e}_1^{(3)}}
+\newcommand{\veo}{\boldsymbol{e}^0}
+\newcommand{\vekl}{\boldsymbol{e}^{k+1}}
+\newcommand{\veslsll}{\boldsymbol{e}_1^{\ell+1}}
+\newcommand{\veslsl}{\boldsymbol{e}_1^{\ell}}
+\newcommand{\velkl}{\boldsymbol{e}_1^{k+1}}
+\newcommand{\velk}{\boldsymbol{e}_1^{k}}
+\newcommand{\veli}{\boldsymbol{e}_1^{(i)}}
+\newcommand{\vuli}{\boldsymbol{u}_1^{(i)}}
+\newcommand{\vekml}{\boldsymbol{e}^{k-1}}
+\newcommand{\ctrs}[1]{#1 ^H}
+\newcommand{\rtrs}[1]{#1 ^\top}
+\newcommand{\vhpd}[1]{\boldsymbol{#1}^H}
+\newcommand{\vspd}[1]{\boldsymbol{#1}^\top}
+\newcommand{\inner}[1]{\left (#1\right )}
+\newcommand{\sinner}[1]{\left (#1\right )_*}
+\newcommand{\abilinear}[1]{\BilinA\left(#1\right )}
+\newcommand{\aelbilinear}[1]{\BilinA_\ell\left ( #1 \right )}
+\newcommand{\aelmlbilinear}[1]{\BilinA_{\ell-1}\left ( #1 \right )}
+\newcommand{\ainner}[1]{\left (#1\right )_{\msfA}}
+\newcommand{\jinner}[1]{\left (#1\right )_j}
+\newcommand{\ajinner}[1]{\left (#1\right )_{\msfA_j}}
+\newcommand{\Lllinner}[1]{\left (#1\right )_{L^2}}
+\newcommand{\LllinneroneD}[1]{\left (#1\right )_{L^2(0,1)}}
+\newcommand{\Ltinner}[1]{\left (#1\right )_{L^2(\Omega)}}
+\newcommand{\aelinner}[1]{\left (#1\right )_{\msfA_\ell}}
+\newcommand{\aelmlinner}[1]{\left (#1\right )_{\msfA_{\ell-1}}}
+\newcommand{\elinner}[1]{\left (#1\right )_\ell}
+\newcommand{\elmlinner}[1]{\left (#1\right )_{\ell-1}}
+\newcommand{\alinner}[1]{\left (#1\right )_{\msfA_\ell}}
+\newcommand{\cinner}[1]{\left(#1\right )_\msfC}
+\newcommand{\bminner}[1]{\left(#1\right )_{\msfB^{-1}}}
+\newcommand{\tpil}{\tilde{\Pi}_1}
+\newcommand{\Tsjsel}{\msfT_{j,\ell}}
+\newcommand{\tpisjsel}{\tilde{\Pi}_{j,\ell}}
+\newcommand{\tpisisel}{\tilde{\Pi}_{i,\ell}}
+\newcommand{\tpisisj}{\tilde{\Pi}_{i,j}}
+\newcommand{\tTsjsel}{\tilde{\msfT}_{j,\ell}}
+\newcommand{\tPisl}{\tilde{\Pi}_1}
+\newcommand{\tpileqn}{\msfP_0\msfA_0^{-1}\msfR_0\msfA_1}
+\newcommand{\pio}{{\Pi}_0}
+\newcommand{\Kl}{{\msfK}_1}
+\newcommand{\Kbar}{\overline{\msfK}}
+\newcommand{\Kbarsel}{\overline{\msfK}_\ell}
+\newcommand{\Kslsm}{{\msfK}_1^m}
+\newcommand{\Kslss}{{\msfK}_\ell^*}
+\newcommand{\Iel}{{\msfI}_\ell}
+\newcommand{\Eel}{{\msfE}_\ell}
+\newcommand{\Fsel}{{\msfF}_\ell}
+\newcommand{\ffsel}{\boldsymbol{f}_\ell}
+
+\newcommand{\Eselml}{{\msfE}_{\ell-1}}
+\newcommand{\Jsel}{{\msfJ}_\ell}
+\newcommand{\Jselss}{{\msfJ}_\ell^*}
+\newcommand{\Jselml}{{\msfJ}_{\ell-1}}
+\newcommand{\EsL}{{\msfE}_L}
+\newcommand{\Aelml}{{\msfA}_{\ell-1}}
+\newcommand{\Sel}{{\msfS}_\ell}
+\newcommand{\Piel}{{\Pi}_{\ell}}
+\newcommand{\tPisel}{\tilde{\Pi}_{\ell}}
+\newcommand{\hPisel}{\hat{\Pi}_{\ell}}
+\newcommand{\Pielml}{{\Pi}_{\ell-1}}
+\newcommand{\Pslml}{{\msfP}_{\ell-1}}
+\newcommand{\Msjsel}{{\msfM}_{j,\ell}}
+\newcommand{\Rslml}{{\msfR}_{\ell-1}}
+\newcommand{\Kslsml}{{\msfK}_1^{m_1}}
+\newcommand{\Bl}{\msfB_1}
+\newcommand{\El}{{\msfE}_1}
+\newcommand{\Eo}{{\msfE}_0}
+\newcommand{\Esel}{{\msfE}_\ell}
+\newcommand{\Dsel}{{\msfD}_\ell}
+\newcommand{\Qsj}{{\msfQ}_{j}}
+\newcommand{\Eselspre}{{\msfE}_\ell^{\rm pre}}
+\newcommand{\Eselswpre}{{\msfE}_\ell^{W,{\rm pre}}}
+\newcommand{\Eselspost}{{\msfE}_\ell^{\rm post}}
+\newcommand{\Eselmlsp}{{\msfE}_{\ell-1}^p}
+\newcommand{\Ksel}{{\msfK}_\ell}
+\newcommand{\Kselss}{{\msfK}_\ell^*}
+\newcommand{\Kselsm}{{\msfK}_\ell^{m}}
+\newcommand{\Ksjsm}{{\msfK}_j^{m}}
+\newcommand{\Kselsml}{{\msfK}_\ell^{m_1}}
+\newcommand{\Il}{\msfI_1}
+\newcommand{\Isel}{{\msfI}_\ell}
+\newcommand{\Isj}{{\msfI}_j}
+\newcommand{\Iselml}{{\msfI}_{\ell-1}}
+\newcommand{\Piselml}{{\Pi}_{\ell-1}}
+\newcommand{\Sl}{{\msfS}_1}
+\newcommand{\Sk}{{\msfS}_k}
+\newcommand{\Ck}{{\msfC}_k}
+\newcommand{\Toi}{{T}_{0, i}}
+\newcommand{\Tli}{{T}_{1, i}}
+\newcommand{\diff}{{\mathrm{d}}}
+\newcommand{\Diff}{{\mathrm{D}}}
+\newcommand{\dudx}{\frac{\diff u}{\diff x}}
+\newcommand{\duhdx}{\frac{\diff u_h}{\diff x}}
+\newcommand{\dphiidx}{\frac{\diff \phi_{1, i}}{\diff x}}
+\newcommand{\dphiimldx}{\frac{\diff \phi_{1, i-1}}{\diff x}}
+\newcommand{\phili}{\phi_{1, i}}
+\newcommand{\philj}{\phi_{1, j}}
+\newcommand{\dphijdx}{\frac{\diff \phi_{1, j}}{\diff x}}
+\newcommand{\dvdx}{\frac{\diff v}{\diff x}}
+\newcommand{\dvhdx}{\frac{\diff v_h}{\diff x}}
+\newcommand{\xli}{{x}_{1, i}}
+\newcommand{\holol}{{H}_0^1(0,1)}
+\newcommand{\Vh}{{V}_h}
+\newcommand{\Vl}{{V}_1}
+\newcommand{\Vo}{{V}_0}
+\newcommand{\VH}{{V}_H}
+\newcommand{\uh}{{u}_h}
+\newcommand{\vh}{{v}_h}
+\newcommand{\uH}{{u}_H}
+\newcommand{\vH}{{u}_H}
+\newcommand{\pl}{\mathbb{P}_1}
+\newcommand{\coool}{{C}_0^0([0,1])}
+\newcommand{\nestbltti}[1]{\left(#1\right)_{L^2(K_{1, i})}}
+
+\newcommand{\note}[1]{{#1} }%
+\newcommand{\xk}{\boldsymbol{x}^k}
+\newcommand{\xkl}{\boldsymbol{x}^{k+1}}
+\newcommand{\xstar}{\boldsymbol{x}^*}
+\newcommand{\fk}{\boldsymbol{f}(\boldsymbol{x}^k)}
+\newcommand{\Jxi}{\boldsymbol{J}(\boldsymbol{\xi})}
+\newcommand{\fstar}{\boldsymbol{f}(\boldsymbol{x}^*)}
+\newcommand{\Jxo}{\boldsymbol{J}(\boldsymbol{x}^0)}
+\newcommand{\invJxo}{\left[\boldsymbol{J}(\boldsymbol{x}^0)\right ]^{-1}}
+\newcommand{\Jxk}{\boldsymbol{J}(\boldsymbol{x}^k)}
+\newcommand{\invJxk}{\left[\boldsymbol{J}(\boldsymbol{x}^k)\right ]^{-1}}
+\newcommand{\bfx}{\boldsymbol{x}}
+\newcommand{\bff}{\boldsymbol{f}}
+\newcommand{\yn}{y_n}
+\newcommand{\ynl}{y_{n+1}}
+\newcommand{\ynll}{y_{n+2}}
+\newcommand{\ynlll}{y_{n+3}}
+\newcommand{\xn}{x_n}
+\newcommand{\xnl}{x_{n+1}}
+\newcommand{\xnll}{x_{n+2}}
+\newcommand{\xnlll}{x_{n+3}}
+\newcommand{\unj}{u_j^n}
+\newcommand{\unjpl}{u_{j+1}^n}
+\newcommand{\unjml}{u_{j-1}^n}
+\newcommand{\unlj}{u_j^{n+1}}
+\newcommand{\unljpl}{u_{j+1}^{n+1}}
+\newcommand{\unljml}{u_{j-1}^{n+1}}
+\newcommand{\enj}{e_j^n}
+\newcommand{\enjpl}{e_{j+1}^n}
+\newcommand{\enjml}{e_{j-1}^n}
+\newcommand{\enlj}{e_j^{n+1}}
+\newcommand{\enljpl}{e_{j+1}^{n+1}}
+\newcommand{\enljml}{e_{j-1}^{n+1}}
+\newcommand{\eunj}{\bar{u}_j^n}
+\newcommand{\eunjpl}{\bar{u}_{j+1}^n}
+\newcommand{\eunjml}{\bar{u}_{j-1}^n}
+\newcommand{\eunlj}{\bar{u}_j^{n+1}}
+\newcommand{\eunljpl}{\bar{u}_{j+1}^{n+1}}
+\newcommand{\eunljml}{\bar{u}_{j-1}^{n+1}}
+\newcommand{\tn}{t_n}
+\newcommand{\tnl}{t_{n+1}}
+\newcommand{\en}{e_n}
+
+\newcommand{\enl}{e_{n+1}}
+\newcommand{\ytn}{y(t_n)}
+\newcommand{\dytn}{y'(t_n)}
+\newcommand{\ddytn}{y''(t_n)}
+\newcommand{\ytnl}{y(t_{n+1})}
+\newcommand{\dytnl}{y'(t_{n+1})}
+\newcommand{\ddytnl}{y''(t_{n+1})}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Renl}{\mathbb{R}^{n_\ell}}
+\newcommand{\Renlml}{\mathbb{R}^{n_{\ell-1}}}
+\newcommand{\Rn}{\mathbb{R}^n}
+\newcommand{\Rno}{\mathbb{R}^{n_0}}
+\newcommand{\Rnl}{\mathbb{R}^{n_1}}
+\newcommand{\RnL}{\mathbb{R}^{n_L}}
+\newcommand{\Rm}{\mathbb{R}^m}  
+\newcommand{\Cn}{\mathbb{C}^n} 
+\newcommand{\Cm}{\mathbb{C}^m} 
+\newcommand{\Rnn}{\mathbb{R}^{n \times n}}
+\newcommand{\Rnono}{\mathbb{R}^{n_0 \times n_0}}
+\newcommand{\Rnlnl}{\mathbb{R}^{n_1 \times n_1}}
+\newcommand{\Renlmlnl}{\mathbb{R}^{n_{\ell-1} \times n_\ell}}
+\newcommand{\Renlnlml}{\mathbb{R}^{n_\ell\times n_{\ell-1}}}
+\newcommand{\Renlnl}{\mathbb{R}^{n_\ell\times n_\ell}}
+\newcommand{\Renlnj}{\mathbb{R}^{n_\ell\times n_j}}
+\newcommand{\Renjnl}{\mathbb{R}^{n_j\times n_\ell}}
+\newcommand{\RenL}{\mathbb{R}^{n_L}}
+\newcommand{\RenLmj}{\mathbb{R}^{n_L\times m_j}}
+\newcommand{\Rnlno}{\mathbb{R}^{n_1 \times n_0}}
+\newcommand{\Rnonl}{\mathbb{R}^{n_0 \times n_1}}
+\newcommand{\Rmn}{\mathbb{R}^{m\times n}}
+\newcommand{\Cnn}{\mathbb{C}^{n \times n}}
+\newcommand{\Cmn}{\mathbb{C}^{m\times n}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\rank}[1]{\operatorname{rank}(#1)}
+
+\DeclareMathOperator{\Span}{span}
+% \newcommand{\mydet}[1]{\operatorname{det}(#1)}
+\newcommand{\transpo}[1]{{#1}^\top}
+\newcommand{\range}[1]{\operatorname{range}(#1)}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\order}{\mathcal{O}}
+\newcommand{\Rey}{\mathcal{R}}
+\newcommand{\tint}{\int\!\!\int\!\!\int}
+\newcommand{\dint}{\int\!\!\int}
+\newcommand{\lap}{\Delta }
+\newcommand{\grad}{\nabla}
+\newcommand{\dive}{\nabla\cdot} 
+\newcommand{\inv}[1]{#1^{-1}}
+\newcommand{\tran}[1]{#1^\top}
+\newcommand{\conj}[1]{#1^*}
+
+
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\absp}[3]{\left|#1\right|^{#2}_{#3}}
+\newcommand{\nest}[1]{\left\{#1\right\}}
+\newcommand{\sbra}[1]{\left [#1\right ]}
+\newcommand{\nestb}[1]{\left(#1\right)}
+\newcommand{\nestbltol}[1]{\left(#1\right)_{L^2(0,1)}}
+\newcommand{\nestbl}[1]{\left(#1\right)_1}
+\newcommand{\nestbAl}[1]{\left(#1\right)_{\msfA_1}}
+\newcommand{\trib}[1]{\left<#1\right>}
+\newcommand{\nestbint}[1]{\left(#1\right)_{\mathcal{T}_h}}
+\newcommand{\nestbintk}[1]{\left(#1\right)_{K}}
+\newcommand{\tribint}[2]{\left<#1\right>_{\mathcal{E}^{#2}_{h}}}
+\newcommand{\tribintk}[1]{\left<#1\right>_{\partial{K}}}
+\newcommand{\tribinte}[1]{\left<#1\right>_{e}}
+
+\newcommand{\krylov}{\mathcal{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\poly}{\mathbb{P}}
+\newcommand{\simfun}{\mathcal{S}}
+\newcommand{\ball}{B_r(x)}
+\newcommand{\apm}[1]{\alpha_{i,#1}^{\pm}}
+\newcommand{\ballxo}{B_r(x_0)}
+\newcommand{\ballo}{B_r(0)}
+\newcommand{\ballol}{B_1(0)}
+\newcommand{\parad}{U_T}
+\newcommand{\cparad}{\bar U_T}
+\newcommand{\ubarsLsel}{\bar u_L^\ell}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\Hll}{H^2(\Omega)}
+\newcommand{\completion}[1]{\overline{#1}}
+\newcommand{\parab}{\partial U_T}
+\newcommand{\heatsp}{\mathbb{R}^n \times(0,\infty)}
+\newcommand{\heatspT}{\mathbb{R}^n \times(0,T]}
+
+\newcommand{\module}[1]{|#1|}
+\newcommand{\interpsel}{\mathcal{I}_{\ell}}
+\newcommand{\interpselml}{\mathcal{I}_{\ell-1}}
+\newcommand{\interp}[1]{\mathcal{I}_{#1}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\semiHl}[1]{\left|#1\right|_{H^1}}
+\newcommand{\semiHlO}[1]{\left|#1\right|_{H^1(\Omega)}}
+\newcommand{\semiHlK}[1]{\left|#1\right|_{H^1(K)}}
+\newcommand{\semiHll}[1]{\left|#1\right|_{H^2}}
+\newcommand{\semiHllO}[1]{\left|#1\right|_{H^2(\Omega)}}
+\newcommand{\normL}[1]{\left\|#1\right\|_L}
+\newcommand{\norml}[1]{\left\|#1\right\|_1}
+\newcommand{\normel}[1]{\left\|#1\right\|_\ell}
+\newcommand{\normAl}[1]{\left\|#1\right\|_{\msfA_1}}
+\newcommand{\normAsel}[1]{\left\|#1\right\|_{\msfA_\ell}}
+\newcommand{\normAselml}[1]{\left\|#1\right\|_{\msfA_{\ell-1}}}
+\newcommand{\innerAselml}[1]{\left (#1\right )_{\msfA_{\ell-1}}}
+\newcommand{\innerAsel}[1]{\left (#1\right )_{\msfA_{\ell}}}
+\newcommand{\normAselst}[1]{\left\|#1\right\|_{\msfA_\ell^2}}
+\newcommand{\normAls}[1]{\left\|#1\right\|_{\msfA_1^2}}
+\newcommand{\innerAl}[1]{\left (#1\right)_{\msfA_1}}
+\newcommand{\innerAL}[1]{\left (#1\right)_{\msfA_L}}
+\newcommand{\normCselsml}[1]{\left \|#1\right\|_{\msfC_\ell^{-1}}}
+\newcommand{\innerA}[1]{\left (#1\right)_{\msfA}}
+\newcommand{\innerCml}[1]{\left (#1\right)_{\msfC^{-1}}}
+\newcommand{\innerCselsml}[1]{\left (#1\right)_{\msfC_\ell^{-1}}}
+\newcommand{\innerel}[1]{\left (#1\right)_{\ell}}
+\newcommand{\innerL}[1]{\left (#1\right)_{L}}
+\newcommand{\innerelml}[1]{\left (#1\right)_{\ell-1}}
+\newcommand{\innerl}[1]{\left(#1\right)_{1}}
+\newcommand{\normt}[1]{\left\|#1\right\|}
+\newcommand{\infnorm}[1]{\left\|#1\right\|_\infty}
+\newcommand{\disnorm}[1]{\left\|#1\right\|_{2,h}}
+\newcommand{\llhnorm}[1]{\left\|#1\right\|_{2,h}}
+\newcommand{\Bhnorm}[1]{\left\|\left|#1\right|\right\|_{B_h}}
+\newcommand{\Lnorm}[2]{\left\|#1\right\|_{L^#2(\Omega)}}
+\newcommand{\Llnorm}[1]{\left\|#1\right\|_{L^1(\Omega)}}
+\newcommand{\Lllnorm}[1]{\left\|#1\right\|_{L^2(\Omega)}}
+\newcommand{\Ltnorm}[1]{\left\|#1\right\|_{L^2}}
+\newcommand{\Lllenorm}[1]{\left\|#1\right\|_{L^2(e)}}
+\newcommand{\LllnormK}[1]{\left\|#1\right\|_{L^2(K)}}
+\newcommand{\Hnorm}[2]{\left\|#1\right\|_{H^#2(\Omega)}}
+\newcommand{\Hlnorm}[1]{\left\|#1\right\|_{H^1(\Omega)}}
+\newcommand{\Hllnorm}[1]{\left\|#1\right\|_{H^2(\Omega)}}
+\newcommand{\Lnorme}[2]{\left\|#1\right\|_{L^#2(\partial\Omega)}}
+
+\newcommand{\Th}{\mathcal{T}_h}
+\newcommand{\back}{\bar{\delta}}
+
+\newcommand{\iprd}[2]{\left( #1 , #2 \right)}
+\newcommand{\Tauh}{\mathcal{T}_h}
+\newcommand{\TauH}{\mathcal{T}_H}
+\newcommand{\normM}[2]{\left\| #1 \right\|_{#2}}
+\newcommand{\nrm}[1]{\left\| #1 \right\|}
+
+\newcommand{\AJS}[1]{{\color{orange}#1}}
+\newcommand{\SMW}[1]{\textcolor{blue}{#1}}
+
+\newcommand{\dx}{\,{\mathrm{d}}x}
+\newcommand{\dd}{\,{\mathrm{d}}}
+\newcommand{\mcal}{\mathcal}
+\newcommand{\mc}{\mcode}
+
+\newcommand{\BilinA}{\mathcal{A}}
+\newcommand{\BilinY}{\mathcal{Y}}
+\newcommand{\BilinJ}{\mathcal{J}}
+
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\argzero}{argzero}
+\DeclareMathOperator*{\epi}{epi}
+\DeclareMathOperator{\level}{level}
+
+\newcommand{\calV}{{\mathcal{V}}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{example}[theorem]{Example}
+\AtBeginEnvironment{example}{%
+  \pushQED{\qed}\renewcommand{\qedsymbol}{$\blacktriangle$}%
+}
+\AtEndEnvironment{example}{\popQED\endexample}
+\newtheorem{myalgorithm}[theorem]{Algorithm}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newtheorem{definition}[theorem]{Definition}
+\AtBeginEnvironment{definition}{%
+  \pushQED{\qed}\renewcommand{\qedsymbol}{$\blacksquare$}%
+}
+\AtEndEnvironment{definition}{\popQED\enddefinition}
+
+\newtheorem{remark}[theorem]{Remark}
+\AtBeginEnvironment{remark}{%
+  \pushQED{\qed}\renewcommand{\qedsymbol}{$\blacktriangleleft$}%
+}
+\AtEndEnvironment{remark}{\popQED\endremark}
+
+\theoremstyle{definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\AtBeginEnvironment{assumption}{%
+  \pushQED{\qed}\renewcommand{\qedsymbol}{$\bullet$}%
+}
+\AtEndEnvironment{assumption}{\popQED\endassumption}

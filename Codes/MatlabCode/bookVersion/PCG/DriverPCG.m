@@ -16,7 +16,7 @@ kMax = 30000;
 tol = 1e-08;
 
 % Preallocate error history and iteration count arrays.
-% +1 to accommodate err(1) as initial
+% Include the initial error in row 1.
 errVals = zeros(kMax+1,2);
 kStop = zeros(2,1);
 
@@ -43,26 +43,28 @@ w = rand(n,1)-0.5;
 %% PCG Runs and Data Collection
 
 % Run PCG with Identity Preconditioner (Standard CG).
-[~,kStop(1,1),currentErr] = PCG(A,w,f,wExact,...
+[~,kStop(1),currentErr] = PCG(A,w,f,wExact,...
                                 kMax,tol,@PrecIdentity);
-errVals(1:kStop(1,1),1) = currentErr;
-
-% Report results for Identity Preconditioner.
-fprintf('Identity Prec: %d iterations, final error = %.4e\n',...
-  kStop(1,1)-1,errVals(kStop(1,1),1)); 
+errVals(1:kStop(1)+1,1) = currentErr;
 
 % Define Richardson Preconditioner handle.
 PrecRichardson = @(z) PrecRichardsonDriver(4.0*h,z);
 
 % Run PCG with Richardson Preconditioner.
-[~,kStop(2,1),currentErr] = PCG(A,w,f,wExact,...
+[~,kStop(2),currentErr] = PCG(A,w,f,wExact,...
                                 kMax,tol,PrecRichardson);
-errVals(1:kStop(2,1),2) = currentErr;
+errVals(1:kStop(2)+1,2) = currentErr;
 
-% Report results for Richardson Preconditioner.
-fprintf(['Richardson Prec: %d iterations, ',...
-         'final error = %.4e\n'],kStop(2,1)-1,...
-         errVals(kStop(2,1),2));
+% The scalar preconditioner leaves the exact-arithmetic CG iterates unchanged.
+names = {'Identity','Richardson'};
+for i = 1:2
+  finalError = errVals(kStop(i)+1,i);
+  fprintf('%s Prec: %d updates, final error = %.4e',names{i},kStop(i),finalError);
+  if finalError > tol
+    fprintf(' (tolerance not reached)');
+  end
+  fprintf('\n');
+end
 
 %% Plotting Results
 
@@ -70,15 +72,23 @@ fprintf(['Richardson Prec: %d iterations, ',...
 figure;
 
 % Plot error history for Identity Preconditioner.
-% kStop is the length of errVals including initial error.
-semilogy(0:kStop(1,1)-1,errVals(1:kStop(1,1),1),'r-',...
-         'LineWidth',10.0);
+% The first history entry corresponds to k = 0.
+h1 = plot(0:kStop(1),errVals(1:kStop(1)+1,1),'r-',...
+         'LineWidth',2.5);
 grid on;
 hold on;
 
 % Plot error history for Richardson Preconditioner.
-semilogy(0:kStop(2,1)-1,errVals(1:kStop(2,1),2),'b-',...
-         'LineWidth',5.0);
+h2 = plot(0:kStop(2),errVals(1:kStop(2)+1,2),'b--',...
+         'LineWidth',1.5);
+
+% A zero-update history contains only the initial point.
+if all(kStop == 0)
+  set([h1,h2],'Marker','o');
+end
+if all([errVals(kStop(1)+1,1),errVals(kStop(2)+1,2)] > 0)
+  set(gca,'YScale','log');
+end
 
 % Add plot labels and title.
 xlabel('$k$ (Iterations)','Interpreter','latex');
@@ -87,7 +97,8 @@ title('PCG Iteration Errors','Interpreter','latex');
 
 % Add legend.
 legend('Identity Preconditioner',...
-       'Richardson Preconditioner','Interpreter','latex');
+       'Richardson Preconditioner','Interpreter','latex',...
+       'Location','southwest');
 
 % Save the figure.
 fileName = 'PCGErrors.pdf';

@@ -1,5 +1,6 @@
 function vProl = prolongation(v)
 
+validateattributes(v,{'numeric'},{'vector','nonempty'});
 nc = length(v);
 nf = 2*(nc+1)-1;
 vProl = zeros(nf,1);

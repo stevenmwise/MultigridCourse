@@ -19,8 +19,11 @@ clear; clc; close all;
 tol = 1.0e-09;
 
 % Number of interior grid points on the fine level.
-% nf+1 must be even.
+% Require at least one interior point on the coarse level.
 nf = 999;
+if nf < 3 || mod(nf+1,2) ~= 0
+  error('nf must be odd and at least 3.');
+end
 
 % Fine grid mesh size.
 hf = 1.0/(nf+1);
@@ -35,10 +38,6 @@ maxIter = 100;
 
 %% Setting up the Solver
 
-% Check nf.
-if mod(nf+1,2) ~= 0
-  error('nf+1 must be even.');
-end
 fprintf('Using nf = %d interior points.\n',nf);
 
 % Manufacture the source term vector from uExact.
@@ -94,13 +93,14 @@ semilogy(...
 hold on;
 semilogy(...
   1:kStop,errVals(1:kStop,3),'rs','LineWidth',1.5,...
-  'DisplayName','$\|  \alpha_0\mathbf{s}_0 \|_0$');
+  'DisplayName','$\| \alpha_0^1\mathrm{P}_0\mathbf{s}_0^1 \|_1$');
 
 % Estimate the rate of contraction based on exact error.
-rateError = 1.0;
-if kStop>=4
+haveFit = kStop>=4 && all(isfinite(errVals(kStop-3:kStop,1)))...
+          && all(errVals(kStop-3:kStop,1)>0);
+if haveFit
   kv = kStop-3:kStop;
-  le = log(errVals(kStop-3:kStop,1));
+  le = log(errVals(kv,1));
   p1 = polyfit(kv,le,1);
   rateError = exp(p1(1));
   p1k = polyval(p1,1:kStop);
@@ -115,11 +115,15 @@ legend('show','Location','North East',...
 grid on;
 
 % Add contraction factor at bottom left.
-text(1,errVals(kStop-1,1),...
-  strcat('$\gamma_{\rm comp} = $ ',...
-  num2str(rateError,'%.5e')),...
-  'FontSize',12,'Interpreter','latex');
+if haveFit
+  text(1,errVals(kStop-1,1),...
+    strcat('$\gamma_{\rm comp} = $ ',...
+    num2str(rateError,'%.5e')),...
+    'FontSize',12,'Interpreter','latex');
+end
 hold off;
 
 % Print contraction factor.
-fprintf('Error contraction factor = %g\n',rateError);
+if haveFit
+  fprintf('Error contraction factor = %g\n',rateError);
+end

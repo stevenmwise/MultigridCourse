@@ -1,12 +1,19 @@
 function z = BPXPreconditioner(r,MGParam)
 
-% Getting number of levels.
+% Finest level index. Levels 0 through L give L+1 levels.
 L = MGParam.L;
+validateattributes(L,{'numeric'},{'scalar','integer','nonnegative','finite'});
+validateattributes(r,{'numeric'},{'column','nonempty','finite'});
+nL = numel(r);
+if isfield(MGParam,'nL') && ~isequal(nL,MGParam.nL)
+  error('The residual length must match MGParam.nL.');
+end
+if mod(nL+1,2^L) ~= 0 || (nL+1)/2^L < 2
+  error('The fine grid cannot be coarsened L times to a nonempty grid.');
+end
 
 % Phase 1: Restriction.
-% Since the residuals at different levels are of 
-% different lengths, we need to use cell instead of 
-% array.
+% A cell array accommodates the different residual lengths.
 residuals = cell(L+1,1);
 residuals{L+1} = r;
 for l = L:-1:1

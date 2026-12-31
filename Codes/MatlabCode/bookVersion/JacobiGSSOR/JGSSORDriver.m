@@ -11,7 +11,7 @@
 % The script compares convergence rates and iteration
 % counts for all three methods.
 %
-%% Initialization and Parameter
+%% Initialization and Parameters
 
 % Clear command line window and workspace.
 clear; clc;
@@ -41,72 +41,86 @@ f = A*wExact;
 % Initialize w.
 SEED = 1234;
 rng(SEED);
-w = rand(n,1)-0.5;
+wInitial = rand(n,1)-0.5;
+w = wInitial;
 
 % Jacobi iteration loop.
 [w,errVals(:,1),kStop(1)] = Jacobi(f,w,wExact,iterParam);
 
-% Plot Jacobi errors.
-figure(1)
-clf
-semilogy(errVals(1:kStop(1),1),'b-','LineWidth',1.5)
-hold on
-
-% Re-initialize w.
-SEED = 1234;
-rng(SEED);
-w = rand(n,1)-0.5;
+% Use the same initial guess for each method.
+w = wInitial;
 
 % Gauss-Seidel iteration loop.
 [w,errVals(:,2),kStop(2)] = GaussSeidel(f,w,wExact,...
                                         iterParam);
 
-% Plot Gauss-Seidel errors.
-figure(1)
-semilogy(errVals(1:kStop(2),2),'r-','LineWidth',1.5)
-hold on
-
-% Re-initialize w.
-SEED = 1234;
-rng(SEED);
-w = rand(n,1)-0.5;
+% Use the same initial guess for each method.
+w = wInitial;
 
 % SOR iteration loop.
 [w,errVals(:,3),kStop(3)] = SOR(f,w,wExact,iterParam);
 
-% Plot SOR errors.
-figure(1)
-semilogy(errVals(1:kStop(3),3),'k-','LineWidth',1.5)
-hold on
-
 % Get contraction rates.
 [rate] = contractionRates(errVals,kStop);
 
-% Plotting the errors
+% Count only completed sweeps. An initial guess can already meet tol.
+methods = {'Jacobi','Gauss-Seidel','SOR'};
+for i = 1:3
+  finalError = norm(wExact-wInitial,2);
+  if kStop(i) > 0
+    finalError = errVals(kStop(i),i);
+  end
+  fprintf('%s: %d sweeps, final error = %.5e',methods{i},kStop(i),finalError);
+  if finalError > tol
+    fprintf(' (tolerance not reached)');
+  end
+  fprintf('\n');
+end
+
+% Plot the errors, including single sweeps and exact zeros.
+figure(1)
+clf
+if any(kStop)
+  styles = {'b-','r-','k-'};
+  positiveErrors = true;
+  for i = 1:3
+    k = 1:kStop(i);
+    positiveErrors = positiveErrors && all(errVals(k,i) > 0);
+    lineHandle = plot(k,errVals(k,i),styles{i},'LineWidth',1.5);
+    if kStop(i) == 1
+      lineHandle.Marker = 'o';
+    end
+    hold on
+  end
+  if positiveErrors
+    set(gca,'YScale','log');
+  end
+else
+  text(0.5,0.5,'No sweeps completed','HorizontalAlignment','center');
+end
 xlabel('$k$','Interpreter','latex');
+ylabel('Euclidean error norm');
+grid on;
 title(['Jacobi, Gauss-Seidel, and SOR ',...
        'Iteration Errors'],'Interpreter','latex');
-legend(...
-  '$\left\|{\bf w}-{\bf w}_{\rm J}^k\right\|$',...
-  '$\left\|{\bf w}-{\bf w}_{\rm GS}^k \right\|$',...
-  '$\left\|{\bf w}-{\bf w}_{\rm SOR}^k \right\|$',...
-  'Interpreter','latex');
-text(0.7*kStop(1),13500*tol,strcat(...
-  '$n =\hspace{.1cm}$',...
-  num2str(n)),'FontSize',14,...
-  'Interpreter','latex')
-text(0.7*kStop(1),4500*tol,strcat(...
-  '$\gamma_{\rm J} =\hspace{.1cm}$',...
-  num2str(rate(1),'%10.5e')),'FontSize',14,...
-  'Interpreter','latex')
-text(0.7*kStop(1),1500*tol,strcat(...
-  '$\gamma_{\rm GS} =\hspace{.1cm}$',...
-  num2str(rate(2),'%10.5e')),'FontSize',14,...
-  'Interpreter','latex')
-text(0.7*kStop(1),500*tol,strcat(...
-  '$\gamma_{\rm SOR} =\hspace{.1cm}$',...
-  num2str(rate(3),'%10.5e')),'FontSize',14,...
-  'Interpreter','latex')
+if any(kStop)
+  legend(...
+    '$\left\|{\bf w}-{\bf w}_{\rm J}^k\right\|$',...
+    '$\left\|{\bf w}-{\bf w}_{\rm GS}^k \right\|$',...
+    '$\left\|{\bf w}-{\bf w}_{\rm SOR}^k \right\|$',...
+    'Interpreter','latex');
+end
+% Keep the annotations visible even for short runs or zero tolerance.
+labels = {'J','GS','SOR'};
+info = {['$n = ' num2str(n) '$']};
+for i = 1:3
+  if isfinite(rate(i))
+    info{end+1} = ['$\gamma_{\rm ' labels{i} '} = ' ...
+                   num2str(rate(i),'%.6g') '$'];
+  end
+end
+text(0.97,0.64,info,'Units','normalized','HorizontalAlignment','right',...
+     'VerticalAlignment','top','Interpreter','latex','FontSize',12);
 printstr = strcat('Err_JGSSOR_',num2str(n),'.pdf');
 exportgraphics(gca, printstr)
 

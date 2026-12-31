@@ -5,6 +5,12 @@ secantTol = 1.0e-06;
 % Maximum number of iterations.
 maxSecantIter = 5;
 
+% A zero coarse direction leaves the fine iterate unchanged.
+if all(s0(:)==0)
+  alphaOpt = 0;
+  return
+end
+
 % Initial guesses for alpha
 alpham2 = 0.8;
 alpham1 = 0.9;
@@ -17,6 +23,18 @@ Gm1 = s0'*restriction(getResidual(...
 
 % Secant iteration loop
 for j = 1:maxSecantIter
+
+  % Accept an exact root before forming the secant quotient.
+  if Gm1==0
+    alphaOpt = alpham1;
+    return
+  elseif Gm2==0
+    alphaOpt = alpham2;
+    return
+  elseif Gm1==Gm2 || ~isfinite(Gm1) || ~isfinite(Gm2)
+    error('secantSearch:Breakdown',...
+      'Secant breakdown at iteration %d. Function values must be finite and distinct.',j);
+  end
 
   % Secant update for alpha
   delta = -(alpham1-alpham2)*Gm1/(Gm1-Gm2);

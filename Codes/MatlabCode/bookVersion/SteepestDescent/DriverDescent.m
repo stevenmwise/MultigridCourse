@@ -7,7 +7,7 @@
 %
 % using the Preconditioned Steepest Descent (PSD) method.
 %
-%% Initialization and Parameter
+%% Initialization and Parameters
 
 % Clear command line window and workspace.
 clear;
@@ -46,6 +46,7 @@ contourVals = phi(X,Y,A,f);
 
 % Create figure window and plot contours.
 fg = figure(1);
+clf;
 contour(X,Y,contourVals,100);
 grid on;
 hold on;
@@ -66,12 +67,17 @@ maxIter = 2000;
 tol = 1e-06;
 
 % Flag to indicate if solution converged.
-converged = false;
+converged = norm(u-uExact) <= tol;
+i = 0;
 
-for i = 1:maxIter
+while ~converged && i < maxIter
 
   % Perform one step of Preconditioned Steepest Descent.
-  uNew = PSD(A,u,f,uExact,1,1e-3,@PrecIdentity);
+  [uNew,steps] = PSD(A,u,f,uExact,1,tol,@PrecIdentity);
+  if steps == 0
+    break
+  end
+  i = i+steps;
 
   % Plot the step taken in this iteration.
   plot([u(1),uNew(1)],[u(2),uNew(2)],'rx-');
@@ -81,29 +87,22 @@ for i = 1:maxIter
   nError = norm(uNew-uExact);
   fprintf('Iteration %d: Error Norm = %.4e\n',i,nError);
 
-  % Check for convergence.
-  if nError<tol
-    fprintf('Solution found after %d iterations!\n',i);
-    converged = true;
-    u = uNew;
-    break;
-  end
-
-  % Update u for the next iteration.
   u = uNew;
+  converged = nError <= tol;
 end
 
-% Final error calculation and reporting.
-if converged == false
-  fprintf(['Solution did not converge after %d ',...
-           'iterations.\n'], maxIter);
-end
+% Report completed updates, including an exact initial guess.
 finalError = norm(u-uExact);
+if converged
+  fprintf('Solution found after %d iterations!\n',i);
+else
+  fprintf('Tolerance not reached after %d iterations.\n',i);
+end
 fprintf('\nFinal error norm = %g\n',finalError);
 
 %% Save Plot and Clean Up
 
 % Save the figure as a PDF.
-print(fg,'SteepestDescent.pdf','-dpdf');
+exportgraphics(gca,'SteepestDescent.pdf','ContentType','vector');
 
 hold off;

@@ -43,7 +43,11 @@ function [soln,eqn,info] = Elliptic(node,elem,bdFlag,pde,option)
 %
 %   Boundary data pde.g_D, pde.g_N, pde.g_R can be scalars/vectors or
 %   function handles. Similarly for pde.d (the diffusion coefficient)
-%   and pde.f (the right-hand side).
+%   and pde.f (the right-hand side). Numeric d is per element, f is
+%   per element or node, g_D is per fixed node or node, g_N is per
+%   Neumann/Robin edge, and g_R is per Robin edge. Scalars are constant.
+%   With bdFlag empty, g_D alone means Dirichlet on the whole boundary,
+%   g_R means Robin, and otherwise the boundary is Neumann.
 %
 %   By default:
 %       - Direct solver is used for small problems (Ndof <= 2e3).
@@ -52,8 +56,14 @@ function [soln,eqn,info] = Elliptic(node,elem,bdFlag,pde,option)
 %   See also Poisson, mg, amg, gradbasis, findboundary, quadpts.
 
 %% -------------------- PART 0: SETUP --------------------
-if ~exist('bdFlag','var'), bdFlag = []; end
-if ~exist('option','var'), option = []; end
+if nargin < 4
+    error('Elliptic:Inputs','Specify node, elem, bdFlag (or []), and pde.');
+end
+if nargin < 5 || isempty(option), option = struct(); end
+if ~isempty(bdFlag)
+    validateattributes(bdFlag,{'numeric','logical'},...
+                       {'size',size(elem),'integer','>=',0,'<=',3});
+end
 
 % Basic sizes
 N  = size(node,1);   % number of vertices
@@ -70,9 +80,9 @@ if ~isfield(option,'dquadorder'), option.dquadorder = 1; end
 % if d is not empty.
 K = []; 
 if ~isempty(pde.d)
-    if isnumeric(pde.d)
+    if ~isa(pde.d,'function_handle')
         % pde.d is a scalar or vector matching the size of elem
-        K = pde.d;
+        K = checkedData(pde.d,NT,'d');
     else
         % pde.d is a function handle
         [lambda,weight] = quadpts(option.dquadorder);
@@ -82,7 +92,7 @@ if ~isempty(pde.d)
             pxy = lambda(p,1)*node(elem(:,1),:)...
                 + lambda(p,2)*node(elem(:,2),:)...
                 + lambda(p,3)*node(elem(:,3),:);
-            K = K + weight(p)*pde.d(pxy);
+            K = K + weight(p)*checkedData(pde.d(pxy),NT,'d');
         end
     end
 end
@@ -125,9 +135,6 @@ for i = 1:3
         % M_{ij} on each element
         Mij = zeros(NT,1);
         for p = 1:nQuadM
-            pxy = lambda_m(p,1)*node(elem(:,1),:)...
-                + lambda_m(p,2)*node(elem(:,2),:)...
-                + lambda_m(p,3)*node(elem(:,3),:);
             % phi_i and phi_j are just barycentric coords for P1
             phi_i_val = lambda_m(p,i);
             phi_j_val = lambda_m(p,j);
@@ -152,31 +159,18 @@ A  = A + M;
 b = zeros(Ndof,1);
 if ~isfield(option,'fquadorder'), option.fquadorder = 3; end
 
-% If pde.f is absent or zero, we skip. Otherwise, we handle numeric or function forms:
 if ~isfield(pde,'f'), pde.f = []; end
-if isreal(pde.f) && all(pde.f == 0)
-    pde.f = [];
-end
-
-if isreal(pde.f) && ~isempty(pde.f)
-    % pde.f might be a scalar, a length-NT vector, or length-N vector
-    if length(pde.f) == NT
-        % piecewise constant on each element
-        bt = pde.f .* area / 3; 
-        b  = accumarray(elem(:), [bt; bt; bt], [Ndof,1]);
-    elseif length(pde.f) == N
-        % piecewise linear if we have nodal data
-        bt = zeros(NT,3);
-        bt(:,1) = area .* (2*pde.f(elem(:,1)) + pde.f(elem(:,2)) + pde.f(elem(:,3)))/12;
-        bt(:,2) = area .* (2*pde.f(elem(:,2)) + pde.f(elem(:,3)) + pde.f(elem(:,1)))/12;
-        bt(:,3) = area .* (2*pde.f(elem(:,3)) + pde.f(elem(:,1)) + pde.f(elem(:,2)))/12;
-        b       = accumarray(elem(:), bt(:), [Ndof,1]);
-    elseif length(pde.f) == 1
-        % constant scalar f
-        bt = pde.f * area/3;
-        b  = accumarray(elem(:), [bt; bt; bt], [Ndof,1]);
+if ~isempty(pde.f) && ~isa(pde.f,'function_handle')
+    f = checkedData(pde.f,[NT,N],'f');
+    if isscalar(f) || numel(f) == NT
+        % A constant on each element
+        bt = f .* area/3;
+        b = accumarray(elem(:), [bt; bt; bt], [Ndof,1]);
     else
-        error('Dimension mismatch: pde.f is numeric but not of length N or NT.');
+        % Integrate the nodal interpolant against the P1 basis exactly.
+        values = reshape(f(elem),size(elem));
+        bt = (values + sum(values,2)) .* (area/12);
+        b = accumarray(elem(:), bt(:), [Ndof,1]);
     end
 elseif isa(pde.f,'function_handle')
     % f is a function, integrate with chosen quadrature
@@ -187,7 +181,7 @@ elseif isa(pde.f,'function_handle')
         pxy = lambda_f(p,1)*node(elem(:,1),:)...
             + lambda_f(p,2)*node(elem(:,2),:)...
             + lambda_f(p,3)*node(elem(:,3),:);
-        fp = pde.f(pxy);
+        fp = checkedData(pde.f(pxy),NT,'f');
         for i = 1:3
             bt(:,i) = bt(:,i) + weight_f(p)*lambda_f(p,i)*fp;
         end
@@ -197,7 +191,7 @@ elseif isa(pde.f,'function_handle')
 end
 
 %% -------------------- PART 6: APPLY BOUNDARY CONDITIONS -----------------
-[AD,b,u,freeNode,isPureNeumann] = getbd(A,b);
+[AD,b,u,freeNode] = getbd(A,b);
 
 %% Record assembly time
 assembleTime = cputime - time;
@@ -207,15 +201,10 @@ if option.printlevel >= 2
 end
 
 %% -------------------- PART 7: SOLVE THE LINEAR SYSTEM ------------------
-if isempty(freeNode)
-    % If no free nodes, problem is trivial (all Dirichlet?)
-    soln = u; eqn = []; info = [];
-    return;
-end
-
-% Decide solver if not explicitly given
-Ndof = length(u);  %#ok<NASGU>
-if ~isfield(option,'solver') || isempty(option.solver)
+% Even when every node is prescribed, return the usual structures.
+if isempty(freeNode) && ~(isfield(option,'solver') && strcmp(option.solver,'none'))
+    option.solver = 'direct';
+elseif ~isfield(option,'solver') || isempty(option.solver)
     if length(u) <= 2e3
         option.solver = 'direct';
     else
@@ -228,7 +217,9 @@ timeSolve = cputime;
 
 switch solver
     case 'direct'
-        u(freeNode) = AD(freeNode,freeNode)\b(freeNode);
+        if ~isempty(freeNode)
+            u(freeNode) = AD(freeNode,freeNode)\b(freeNode);
+        end
         residual = norm(b - AD*u);
         info = struct('solverTime',cputime - timeSolve,...
                       'itStep',0,'err',residual,'flag',2,'stopErr',residual);
@@ -239,8 +230,14 @@ switch solver
 
     case 'mg'
         if ~isfield(option,'mgoption'), option.mgoption = []; end
-        if ~isfield(option.mgoption,'x0')
+        if ~isfield(option.mgoption,'x0') || isempty(option.mgoption.x0)
             option.mgoption.x0 = u;
+        elseif isnumeric(option.mgoption.x0)
+            x0 = option.mgoption.x0(:);
+            if numel(x0) ~= N && numel(x0) ~= numel(freeNode)
+                error('Elliptic:InitialGuess','Wrong number of MG initial values.');
+            end
+            option.mgoption.x0 = x0;
         end
         if ~isfield(option.mgoption,'solver')
             option.mgoption.solver = 'CG';
@@ -249,8 +246,17 @@ switch solver
 
     case 'amg'
         if ~isfield(option,'amgoption'), option.amgoption = []; end
-        if ~isfield(option.amgoption,'x0')
-            option.amgoption.x0 = u;
+        % AMG acts only on the free nodes.
+        if ~isfield(option.amgoption,'x0') || isempty(option.amgoption.x0)
+            option.amgoption.x0 = u(freeNode);
+        elseif isnumeric(option.amgoption.x0)
+            x0 = option.amgoption.x0(:);
+            if numel(x0) == N
+                x0 = x0(freeNode);
+            elseif numel(x0) ~= numel(freeNode)
+                error('Elliptic:InitialGuess','Wrong number of AMG initial values.');
+            end
+            option.amgoption.x0 = x0;
         end
         if ~isfield(option.amgoption,'solver')
             option.amgoption.solver = 'CG';
@@ -259,14 +265,6 @@ switch solver
 
     otherwise
         error('Unknown solver type.');
-end
-
-% Handle pure Neumann (if relevant)
-if isPureNeumann
-    % Force mean(u) = 0
-    patchArea = accumarray(elem(:), [area; area; area]/3, [N,1]);
-    uc = sum(u .* patchArea) / sum(area);
-    u  = u - uc;
 end
 
 %% -------------------- PART 8: GRADIENT POST-PROCESS ---------------------
@@ -286,13 +284,15 @@ else
     soln = struct('u',u,'Du',Du);
     eqn  = struct('A',AD,'b',b,'freeNode',freeNode,'Lap',A0);
     info.assembleTime = assembleTime;
-    info.solverTime   = info.solverTime  ;  % from the solve
+    if ~isfield(info,'err')
+        info.err = norm(b - AD*u);
+    end
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                      S U B F U N C T I O N  getbd
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    function [AD,b,u,freeNode,isPureNeumann] = getbd(A,b)
+    function [AD,b,u,freeNode] = getbd(A,b)
     %% Enforce Dirichlet/Neumann/Robin boundary conditions.
     %
     %  This function modifies A and b to incorporate boundary data:
@@ -300,9 +300,8 @@ end
     %    - Neumann:     d grad(u)*n = g_N on \Gamma_N
     %    - Robin:       g_R*u + d grad(u)*n = g_N on \Gamma_R
     %
-    %  In the pure Neumann case, the matrix is singular. We fix the mean zero
-    %  condition by adjusting b and adding a tiny diagonal to the matrix at
-    %  node 1 (or simply leaving it singular and removing the rank-1 null).
+    %  The reaction term +u removes the constant nullspace, including
+    %  with pure Neumann data. Neither b nor u needs a mean correction.
 
     u = zeros(Ndof,1);
 
@@ -310,14 +309,18 @@ end
     if ~isfield(pde,'g_N'), pde.g_N = []; end
     if ~isfield(pde,'g_R'), pde.g_R = []; end
 
-    % Identify boundary edges and boundary nodes
-    if ~isempty(bdFlag)
-        [fixedNode,bdEdge,isBdNode] = findboundary(elem,bdFlag);
-        freeNode = find(~isBdNode);
-    else
-        fixedNode = [];
-        freeNode  = (1:Ndof)';
+    if isempty(bdFlag)
+        if ~isempty(pde.g_R)
+            bdFlag = setboundary(node,elem,'Robin');
+        elseif ~isempty(pde.g_D) && isempty(pde.g_N)
+            bdFlag = setboundary(node,elem,'Dirichlet');
+        else
+            bdFlag = setboundary(node,elem,'Neumann');
+        end
     end
+    % iFEM returns the edges of BOTH types carrying the g_N term.
+    [fixedNode,Neumann,isBdNode] = findboundary(elem,bdFlag);
+    freeNode = find(~isBdNode);
 
     % Handle Robin boundary (bdFlag==3)
     isRobin  = (bdFlag(:) == 3);
@@ -325,53 +328,35 @@ end
                 elem(:,[3,1]);
                 elem(:,[1,2])];
     Robin = allEdges(isRobin,:);
-    if ~isempty(Robin) && ~isempty(pde.g_R) && ~(isnumeric(pde.g_R)&&(all(pde.g_R==0)))
+    if ~isempty(Robin) && ~isempty(pde.g_R)
         ve = node(Robin(:,1),:) - node(Robin(:,2),:);
         edgeLength = sqrt(sum(ve.^2,2));
         mid        = 0.5*(node(Robin(:,1),:) + node(Robin(:,2),:));
         % Add \int g_R phi_i phi_j ds
         ii = [Robin(:,1); Robin(:,1); Robin(:,2); Robin(:,2)];
         jj = [Robin(:,1); Robin(:,2); Robin(:,1); Robin(:,2)];
-        temp  = pde.g_R(mid).*edgeLength;
+        gR = pde.g_R;
+        if isa(gR,'function_handle'), gR = gR(mid); end
+        temp  = checkedData(gR,size(Robin,1),'g_R').*edgeLength;
         ss    = [temp/3; temp/6; temp/6; temp/3];
         A     = A + sparse(ii,jj,ss,Ndof,Ndof);
     end
 
-    % Determine if pure Neumann:
-    % It happens if there are no fixedNodes and no Robin conditions that fix
-    % the solution, i.e. the matrix is singular. We fix the rank deficiency.
-    isPureNeumann = false;
-    if isempty(fixedNode) && isempty(Robin)
-        isPureNeumann = true;
-        % Keep A but typically fix dof #1 or add a small shift
-        A(1,1) = A(1,1) + 1e-8;
-    end
-
-    % Neumann boundary
-    Neumann = [];
-    if ~isempty(bdFlag)
-        % bdFlag marks edges with 1,2,3,...; we assume 2 => Neumann, 3 => Robin
-        Neumann = bdEdge(bdFlag(bdEdge(:,end))==2,1:2);  %#ok<*NASGU>
-    else
-        % If no bdFlag is present but pde.g_N or pde.g_R is non-empty,
-        % treat the entire boundary as Neumann or Robin
-        if ~isempty(pde.g_N) || ~isempty(pde.g_R)
-            [~,Neumann] = findboundary(elem);
-        end
-    end
-    % If pde.g_N is not empty or zero, add the boundary integral
+    % Add the load on Neumann and Robin edges.
     if ~isempty(Neumann) && ~isempty(pde.g_N)
         if ~isfield(option,'gNquadorder'), option.gNquadorder = 2; end
         [lambdaN,weightN] = quadpts1(option.gNquadorder);
         nQuadN = length(weightN);
         el     = sqrt(sum((node(Neumann(:,1),:) - node(Neumann(:,2),:)).^2,2));
         ge     = zeros(size(Neumann,1),2);
-        for p = 1:nQuadN
-            pxy  = lambdaN(p,1)*node(Neumann(:,1),:)...
-                 + lambdaN(p,2)*node(Neumann(:,2),:);
-            gNp  = pde.g_N(pxy);
+        for q = 1:nQuadN
+            xyN  = lambdaN(q,1)*node(Neumann(:,1),:)...
+                 + lambdaN(q,2)*node(Neumann(:,2),:);
+            gNp = pde.g_N;
+            if isa(gNp,'function_handle'), gNp = gNp(xyN); end
+            gNp = checkedData(gNp,size(Neumann,1),'g_N');
             for ig = 1:2
-                ge(:,ig) = ge(:,ig) + weightN(p)*lambdaN(p,ig)*gNp;
+                ge(:,ig) = ge(:,ig) + weightN(q)*lambdaN(q,ig)*gNp;
             end
         end
         ge = ge.*repmat(el,1,2);
@@ -380,13 +365,14 @@ end
 
     % Dirichlet boundary
     if ~isempty(fixedNode)
-        % Possibly non-homogeneous g_D
-        if ~isempty(pde.g_D) && ~(isnumeric(pde.g_D) && all(pde.g_D==0))
-            if isnumeric(pde.g_D)
-                u(fixedNode) = pde.g_D(fixedNode);
-            else
-                u(fixedNode) = pde.g_D(node(fixedNode,:));
+        if ~isempty(pde.g_D)
+            gD = pde.g_D;
+            if isa(gD,'function_handle')
+                gD = gD(node(fixedNode,:));
+            elseif isvector(gD) && numel(gD) == N
+                gD = gD(fixedNode);
             end
+            u(fixedNode) = checkedData(gD,numel(fixedNode),'g_D');
         end
         % Impose in matrix
         bdidx        = zeros(Ndof,1);
@@ -401,10 +387,14 @@ end
         AD = A;
     end
 
-    if isPureNeumann
-        % Enforce compatibility:
-        % The integral of b over domain must be zero for existence of solution
-        b = b - mean(b);
-    end
     end % getbd
+end
+
+function v = checkedData(v,count,name)
+% Normalize row vectors before elementwise products to avoid expansion.
+validateattributes(v,{'numeric','logical'},{'real','finite','vector'},'Elliptic',name);
+if ~isscalar(v) && ~any(numel(v) == count)
+    error('Elliptic:DataSize','Wrong number of values for pde.%s.',name);
+end
+v = double(v(:));
 end
